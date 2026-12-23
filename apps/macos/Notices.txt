@@ -1,0 +1,53 @@
+Muesli — local transcription
+
+The following optional models are downloaded separately from Hugging Face.
+Handy Computer converted the original weights to GGUF for transcribe.cpp,
+rearranging and renaming tensors and quantizing them to Q8_0.
+
+Whisper Base by OpenAI (Apache-2.0)
+https://huggingface.co/openai/whisper-base/tree/e37978b
+https://huggingface.co/handy-computer/whisper-base-gguf
+
+Parakeet Ultra by Moondream, based on NVIDIA Parakeet TDT 0.6B v3
+https://huggingface.co/moondream/parakeet-ultra/tree/73175eb
+https://huggingface.co/handy-computer/parakeet-ultra-gguf
+Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Cohere Transcribe 2 Nano by Cohere Labs (Apache-2.0)
+https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano/tree/f99c597
+https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf
+
+The Apache 2.0 license is provided in LICENSE in this folder.
+
+MIT License
+
+transcribe.cpp and Rust bindings: Copyright (c) 2026 The transcribe.cpp authors
+ggml: Copyright (c) 2023-2026 The ggml authors
+Silero VAD: Copyright (c) 2020-present Silero Team
+miniz: Copyright 2013-2014 RAD Game Tools and Valve Software
+Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+All Rights Reserved.
+rusqlite and libsqlite3-sys: Copyright (c) 2014 The rusqlite developers
+fallible-iterator: Copyright (c) 2015 The rust-openssl-verify Developers
+fallible-streaming-iterator: Copyright (c) 2016 The fallible-streaming-iterator Developers
+smallvec: Copyright (c) 2018 The Servo Project Developers
+log and bitflags: Copyright (c) 2014 The Rust Project Developers
+thiserror: https://github.com/dtolnay/thiserror
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

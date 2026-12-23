@@ -2,12 +2,13 @@ import SwiftUI
 
 struct PreferencesView: View {
     let version: String
+    @ObservedObject var downloads: ModelDownloads
     @AppStorage("localTranscriptionModel") private var model = "Whisper"
     @State private var search = ""
     @State private var showAbout = false
 
     private let pink = Color(red: 0.96, green: 0.42, blue: 0.63)
-    private let models = ["Whisper", "Parakeet Ultra", "Cohere Transcribe 2 Nano"]
+    private let models = LocalModel.all
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,9 +34,18 @@ struct PreferencesView: View {
                         Text("Muesli \(version)").font(.headline)
                         Text("A local-first meeting notebook for macOS. Record your microphone and system audio in separate tracks on this Mac.")
                         Text("Apache License 2.0").foregroundStyle(.secondary)
+                        Button("Third-party licenses") {
+                            if let url = Bundle.main.url(forResource: "Notices", withExtension: "txt") {
+                                NSWorkspace.shared.open(url)
+                            }
+                        }
+                        Text("Q8 models converted by Handy").font(.headline)
+                        ForEach(models) { item in
+                            Link(item.title, destination: item.source)
+                        }
                     } else {
                         modelList
-                        Text("Your choice is saved on this Mac. Transcription isn’t available yet.")
+                        Text(downloads.failure ?? "Download from Hugging Face, then select a model. Audio stays on this Mac.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -49,11 +59,11 @@ struct PreferencesView: View {
                 Circle().fill(pink).frame(width: 7, height: 7)
                 Menu {
                     Picker("Local model", selection: $model) {
-                        ForEach(models, id: \.self) { Text($0).tag(key($0)) }
+                        ForEach(models) { Text($0.title).tag($0.id) }
                     }
                     .pickerStyle(.inline)
                 } label: {
-                    Text(models.first { key($0) == model } ?? model)
+                    Text(models.first { $0.id == model }?.title ?? model)
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
@@ -66,7 +76,7 @@ struct PreferencesView: View {
             .padding(.horizontal, 14)
             .frame(height: 36)
         }
-        .frame(width: 716, height: 440)
+        .frame(width: 716, height: 460)
         .background(Color(white: 0.15))
         .tint(pink)
         .preferredColorScheme(.dark)
@@ -88,14 +98,22 @@ struct PreferencesView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    // Keep the original preference spelling when displaying Nano with title case.
-    private func key(_ name: String) -> String {
-        name == "Cohere Transcribe 2 Nano" ? "Cohere Transcribe 2 nano" : name
+    @ViewBuilder private func downloadButton(_ item: LocalModel) -> some View {
+        if downloads.downloading == item {
+            ProgressView(downloads.progress).labelsHidden().frame(width: 65)
+            Button("Cancel") { downloads.cancel() }
+        } else if downloads.installed.contains(item) {
+            Label("Installed", systemImage: "checkmark").foregroundStyle(.secondary)
+        } else {
+            Button("Download") { downloads.download(item) }
+                .disabled(downloads.downloading != nil)
+                .accessibilityLabel("Download \(item.title)")
+        }
     }
 
     private var modelList: some View {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        let matches = models.filter { query.isEmpty || $0.localizedCaseInsensitiveContains(query) }
+        let matches = models.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }
         return VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -113,7 +131,7 @@ struct PreferencesView: View {
             HStack {
                 Text("LOCAL MODELS")
                 Spacer()
-                Text("PROCESSING")
+                Text("ON THIS MAC")
             }
             .font(.caption.weight(.medium))
             .tracking(0.5)
@@ -124,31 +142,32 @@ struct PreferencesView: View {
             if matches.isEmpty {
                 Text("No matching models").foregroundStyle(.secondary).padding()
             }
-            ForEach(matches, id: \.self) { name in
-                let selected = model == key(name)
-                Button { model = key(name) } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 18))
-                            .foregroundStyle(selected ? pink : .secondary)
-                        Text(name).fontWeight(.semibold)
-                        if name == "Whisper" {
-                            Text("Default").font(.caption)
-                                .foregroundStyle(.secondary)
-                                .padding(.horizontal, 7).padding(.vertical, 2)
-                                .overlay(Capsule().stroke(.secondary.opacity(0.5)))
+            ForEach(matches) { item in
+                let selected = model == item.id
+                HStack {
+                    Button { model = item.id } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                                .font(.system(size: 18))
+                                .foregroundStyle(selected ? pink : .secondary)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.title).fontWeight(.semibold)
+                                Text(item.id == "Whisper" ? "Base · Multilingual · Default" : "Multilingual")
+                                    .font(.callout).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text(ByteCountFormatter.string(fromByteCount: item.bytes, countStyle: .file))
+                                .font(.callout).foregroundStyle(.secondary)
                         }
-                        Spacer()
-                        Label("On device", systemImage: "desktopcomputer")
-                            .font(.callout).foregroundStyle(.secondary)
+                        .frame(height: 56)
+                        .contentShape(Rectangle())
                     }
-                    .padding(.horizontal, 14)
-                    .frame(height: 56)
-                    .background(selected ? Color.white.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 10))
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    downloadButton(item)
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
+                .padding(.horizontal, 14)
+                .background(selected ? Color.white.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 10))
                 .padding(.horizontal, 7)
             }
             Spacer(minLength: 8)

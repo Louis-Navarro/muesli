@@ -10,6 +10,7 @@ crate-type = ["staticlib"]
 [dependencies]
 muesli-core = { path = "../muesli-core" }
 uniffi = "0.33"
+thiserror = "2"
 
 [features]
 bindgen = ["uniffi/cli"]

@@ -10,8 +10,72 @@ struct MuesliApp: App {
     @State private var message: String?
     @State private var interrupted = false
     @State private var folder: URL?
-    private let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Muesli/Recordings", isDirectory: true)
+    private let root = LocalModel.home.appendingPathComponent("Recordings", isDirectory: true)
+    @StateObject private var downloads = ModelDownloads()
+    @AppStorage("localTranscriptionModel") private var model = "Whisper"
+    @AppStorage("lastRecordingID") private var lastRecordingID = ""
+    @State private var transcribing = Set<URL>()
+    @State private var transcriptionMessage: String?
+    private let worker = TranscriptionWorker()
+
+    private var lastRecording: URL? {
+        guard UUID(uuidString: lastRecordingID) != nil else { return nil }
+        return root.appendingPathComponent(lastRecordingID, isDirectory: true)
+    }
+
+    private func transcribe(_ recording: URL) {
+        lastRecordingID = recording.lastPathComponent
+        guard let choice = LocalModel.all.first(where: { $0.id == model }),
+              downloads.installed.contains(choice) else {
+            transcriptionMessage = "Download \(model) in Preferences, then retry. Both tracks are saved."
+            return
+        }
+        guard transcribing.insert(recording).inserted else { return }
+        transcriptionMessage = nil
+        Task {
+            defer { transcribing.remove(recording) }
+            do {
+                try await worker.run(folder: recording, model: choice, home: LocalModel.home)
+                if lastRecording == recording { transcriptionMessage = "Transcript ready · \(choice.title)" }
+            } catch {
+                if case TranscriptionError.Model = error { downloads.installed.remove(choice) }
+                guard lastRecording == recording else { return }
+                switch error {
+                case TranscriptionError.Model:
+                    transcriptionMessage = "Download \(choice.title) again in Preferences, then retry."
+                case TranscriptionError.NoSpeech:
+                    transcriptionMessage = "No speech detected. Both tracks were kept."
+                case TranscriptionError.Audio:
+                    transcriptionMessage = "Couldn’t transcribe both tracks. Check the recording or try another model."
+                default:
+                    transcriptionMessage = "Couldn’t save the transcript. Check free space and retry."
+                }
+            }
+        }
+    }
+
+    private func chooseRecording() {
+        NSApp.activate(ignoringOtherApps: true)
+        let panel = NSOpenPanel()
+        panel.directoryURL = root
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Transcribe"
+        panel.message = "Select a Muesli recording folder. A successful retry replaces its transcript."
+        panel.begin { response in
+            guard response == .OK, let url = panel.url, capture == nil else { return }
+            let recording = root.appendingPathComponent(url.lastPathComponent, isDirectory: true)
+            guard UUID(uuidString: url.lastPathComponent) != nil,
+                  url.resolvingSymlinksInPath().path == root.resolvingSymlinksInPath()
+                    .appendingPathComponent(url.lastPathComponent).path else {
+                message = "Select a completed recording in Muesli’s Recordings folder."
+                return
+            }
+            folder = recording
+            message = nil
+            transcribe(recording)
+        }
+    }
 
     init() {
         if CommandLine.arguments.contains("--version") {
@@ -59,6 +123,7 @@ struct MuesliApp: App {
                 if final {
                     self.capture = nil
                     message = "Saved both tracks locally."
+                    if let folder { transcribe(folder) }
                 }
             } catch {
                 self.capture = nil
@@ -75,7 +140,7 @@ struct MuesliApp: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            PreferencesView(version: version)
+            PreferencesView(version: version, downloads: downloads)
                 .onAppear { NSApp.activate(ignoringOtherApps: true) }
         }
     }
@@ -105,8 +170,23 @@ struct MuesliApp: App {
                 Text("Get everyone’s consent first. Allow microphone and screen recording access to save your voice and all system sound locally. No video is saved.")
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Start Recording", action: start)
+                if !transcribing.isEmpty {
+                    ProgressView("Transcribing locally…").controlSize(.small)
+                }
+                if let transcriptionMessage {
+                    Text(transcriptionMessage).fixedSize(horizontal: false, vertical: true)
+                }
+                if let lastRecording, !transcribing.contains(lastRecording) {
+                    let transcript = lastRecording.appendingPathComponent("Transcript.txt")
+                    if FileManager.default.fileExists(atPath: transcript.path) {
+                        Button("Open Transcript") { NSWorkspace.shared.open(transcript) }
+                    } else {
+                        Button("Retry Transcription") { transcribe(lastRecording) }
+                    }
+                }
+                Button("Transcribe Recording…", action: chooseRecording)
             }
-            if let folder {
+            if let folder = folder ?? lastRecording {
                 Button("Show Recording in Finder") { NSWorkspace.shared.open(folder) }
             }
             Divider()
@@ -120,7 +200,7 @@ struct MuesliApp: App {
                 .keyboardShortcut(",")
             }
             Button("Quit Muesli") { NSApplication.shared.terminate(nil) }
-                .disabled(capture != nil).keyboardShortcut("q")
+                .disabled(capture != nil || !transcribing.isEmpty).keyboardShortcut("q")
         }
         .frame(width: 280)
         .padding()
