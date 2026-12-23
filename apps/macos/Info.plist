@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Record your microphone as a separate local meeting track when you start recording.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Record system sound as a separate local meeting track when you start recording.</string>
+    <key>CFBundleExecutable</key>
+    <string>Muesli</string>
+    <key>CFBundleIdentifier</key>
+    <string>org.muesli.local</string>
+    <key>CFBundleName</key>
+    <string>Muesli</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>LSUIElement</key>
+    <true/>
+</dict>
+</plist>
