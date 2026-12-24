@@ -70,7 +70,7 @@ struct PreferencesView: View {
                 Image(systemName: "cpu").foregroundStyle(Palette.primary)
                 Menu {
                     Picker("Local model", selection: $model) {
-                        ForEach(models) { Text($0.title).tag($0.id) }
+                        ForEach(models.filter { downloads.installed.contains($0) }) { Text($0.title).tag($0.id) }
                     }
                     .pickerStyle(.inline)
                 } label: {
@@ -174,6 +174,7 @@ struct PreferencesView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .disabled(!downloads.installed.contains(item))
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     downloadButton(item)
                 }
