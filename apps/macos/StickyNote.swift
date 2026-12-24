@@ -5,6 +5,8 @@ func stickyPanel(library: MeetingLibrary, id: String) -> NSPanel {
     let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 360, height: 320),
                         styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
     panel.title = "Meeting Notes"
+    panel.appearance = NSAppearance(named: .aqua)
+    panel.backgroundColor = NSColor(Palette.background)
     panel.hidesOnDeactivate = false
     panel.isReleasedWhenClosed = false
     panel.minSize = NSSize(width: 300, height: 200)
@@ -31,10 +33,10 @@ private struct StickyNote: View {
             MarkdownEditor(text: Binding(get: { notes }, set: { library.editRecordingNotes(id, text: $0) }))
             HStack {
                 if library.failed.contains(id) {
-                    Text("Unsaved").foregroundStyle(.orange)
+                    Text("Unsaved").notice(.error)
                     Button("Retry") { library.editRecordingNotes(id, text: notes) }
                 } else {
-                    Text("Autosaves locally").foregroundStyle(.secondary)
+                    Text("Autosaves locally").foregroundStyle(Palette.textMuted)
                 }
                 Spacer()
                 Toggle(isOn: Binding(get: { pinned }, set: { pinned = $0; pin($0) })) {
@@ -45,6 +47,7 @@ private struct StickyNote: View {
             .font(.caption)
         }
         .padding(10)
+        .muesliTheme()
     }
 }
 
@@ -61,6 +64,7 @@ struct MarkdownEditor: View {
                 formatButton("list.number", "Numbered list", "n")
             }
             NoteScrollView(editor: editor, text: $text)
+                .padding(4).oatSurface()
         }
     }
 
@@ -78,6 +82,10 @@ private struct NoteScrollView: NSViewRepresentable {
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSScrollView()
         scroll.hasVerticalScroller = true
+        scroll.drawsBackground = false
+        editor.drawsBackground = false
+        editor.textColor = NSColor(Palette.text)
+        editor.insertionPointColor = NSColor(Palette.primary)
         editor.isRichText = false
         editor.font = .systemFont(ofSize: 14)
         editor.allowsUndo = true
@@ -189,16 +197,16 @@ final class MarkdownTextView: NSTextView, ObservableObject {
     func render() {
         guard let storage = textStorage else { return }
         let base: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 14),
-                                                   .foregroundColor: NSColor.textColor]
+                                                   .foregroundColor: NSColor(Palette.text)]
         let full = NSRange(location: 0, length: storage.length)
         storage.beginEditing()
         storage.setAttributes(base, range: full)
         for (regex, font) in Self.styles {
             for match in regex.matches(in: string, range: full) {
                 storage.addAttribute(.font, value: font, range: match.range)
-                storage.addAttribute(.foregroundColor, value: NSColor.secondaryLabelColor, range: match.range(at: 1))
+                storage.addAttribute(.foregroundColor, value: NSColor(Palette.textMuted), range: match.range(at: 1))
                 if match.numberOfRanges == 3 {
-                    storage.addAttribute(.foregroundColor, value: NSColor.secondaryLabelColor, range: match.range(at: 2))
+                    storage.addAttribute(.foregroundColor, value: NSColor(Palette.textMuted), range: match.range(at: 2))
                 }
             }
         }

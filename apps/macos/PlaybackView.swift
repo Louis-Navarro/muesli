@@ -92,7 +92,7 @@ struct PlaybackView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if audio.players.isEmpty {
-                Text("Audio unavailable").foregroundStyle(.secondary)
+                Text("Audio unavailable").notice(.info)
             } else {
                 Picker("Audio", selection: $audio.source) {
                     ForEach(MeetingPlayback.Source.allCases, id: \.self) { source in
@@ -106,6 +106,7 @@ struct PlaybackView: View {
                     Button { audio.playing ? audio.pause() : audio.play() } label: {
                         Image(systemName: audio.playing ? "pause.fill" : "play.fill")
                     }
+                    .buttonStyle(PrimaryButtonStyle())
                     .accessibilityLabel(audio.playing ? "Pause" : "Play")
                     Text(time(audio.position))
                     Slider(value: Binding(get: { audio.position }, set: audio.seek),
@@ -120,7 +121,7 @@ struct PlaybackView: View {
                     Text(time(audio.duration))
                 }
                 .monospacedDigit()
-                if audio.failed { Text("Couldn’t play audio.").foregroundStyle(.orange) }
+                if audio.failed { Text("Couldn’t play audio.").notice(.error) }
             }
         }
         .task { await audio.load(folder) }

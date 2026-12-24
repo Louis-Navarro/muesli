@@ -197,7 +197,7 @@ struct ProvidersView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Generate summaries in Meetings. Each submission requires your approval.").foregroundStyle(.secondary)
+            Text("Generate summaries in Meetings. Each submission requires your approval.").notice(.info)
             if settings.loaded {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("API keys").font(.headline)
@@ -206,7 +206,7 @@ struct ProvidersView: View {
                             ForEach(APIProvider.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                         }.frame(width: 235)
                         if settings.saved.contains(provider) {
-                            Text("Saved in Keychain").foregroundStyle(.secondary)
+                            Text("Saved in Keychain").font(.caption).notice(.success)
                             Button("Remove") { settings.save(nil, provider: provider); key = "" }
                         }
                     }
@@ -214,10 +214,12 @@ struct ProvidersView: View {
                         SecureField("API key", text: $key)
                         Button(settings.saved.contains(provider) ? "Replace key" : "Save key") {
                             if let data = provider.key(key) { settings.save(data, provider: provider); key = "" }
-                        }.disabled(provider.key(key) == nil)
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(provider.key(key) == nil)
                     }
                     Text("Keys are stored in Keychain and used only with their provider. API charges may apply.").font(.caption)
-                    Divider()
+                    Divider().overlay(Palette.border)
                     Text("ChatGPT plan").font(.headline)
                     Text("Eligible Plus or Pro accounts can authorize plan usage or credits separately from OpenAI API billing.")
                         .fixedSize(horizontal: false, vertical: true)
@@ -233,14 +235,16 @@ struct ProvidersView: View {
                     HStack {
                         let account = settings.accounts.first { $0.id == selected }
                         Button("Continue with ChatGPT") { settings.signIn(account, selected: $selected) }
-                            .buttonStyle(.borderedProminent).tint(.black)
+                            .buttonStyle(PrimaryButtonStyle())
                         if let account, account.tokens != nil {
                             Button("Sign out") { settings.signOut(account) }
                         }
                         Spacer()
                         Link("Manage usage", destination: URL(string: "https://chatgpt.com/settings/usage")!)
+                            .foregroundStyle(Palette.primary)
                     }
                 }
+                .padding(14).oatSurface()
                 .disabled(settings.busy)
             } else if !settings.busy {
                 Button("Retry Keychain access") { settings.load() }
@@ -254,7 +258,7 @@ struct ProvidersView: View {
                     }
                 }
             }
-            if let message = settings.message { Text(message).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+            if let message = settings.message { Text(message).fixedSize(horizontal: false, vertical: true).notice(.warning) }
         }
         .onAppear { settings.load() }
         .onDisappear { key = ""; settings.login?.cancel() }

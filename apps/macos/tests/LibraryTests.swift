@@ -53,6 +53,9 @@ struct LibraryTests {
         precondition(editor.string == "🍎 **Agenda**")
         let font = editor.textStorage!.attribute(.font, at: 5, effectiveRange: nil) as! NSFont
         precondition(NSFontManager.shared.traits(of: font).contains(.boldFontMask))
+        let marker = editor.textStorage!.attribute(.foregroundColor, at: 3, effectiveRange: nil) as? NSColor
+        let content = editor.textStorage!.attribute(.foregroundColor, at: 5, effectiveRange: nil) as? NSColor
+        precondition(marker == NSColor(Palette.textMuted) && content == NSColor(Palette.text))
         editor.format("b")
         precondition(editor.string == "🍎 Agenda")
         editor.format("i")

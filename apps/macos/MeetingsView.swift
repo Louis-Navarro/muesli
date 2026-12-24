@@ -123,28 +123,35 @@ struct MeetingsView: View {
                     Text("Couldn’t load the meeting library.")
                     Button("Retry") { library.reload() }
                 }
+                .notice(.error)
             }
             HStack(spacing: 14) {
                 VStack(alignment: .leading) {
-                    TextField("Search meetings", text: $query).textFieldStyle(.roundedBorder)
+                    HStack {
+                        Image(systemName: "magnifyingglass").foregroundStyle(Palette.textMuted)
+                        TextField("Search meetings", text: $query).textFieldStyle(.plain)
+                    }
+                    .padding(9).oatSurface()
                     Toggle("With transcript", isOn: $transcribedOnly)
                     List(rows, id: \.recording, selection: $selection) { row in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(row.date).fontWeight(.medium)
                             Text([row.summary, row.notes, row.transcript].first { !$0.isEmpty } ?? "Recording")
-                                .lineLimit(1).foregroundStyle(.secondary)
+                                .lineLimit(1).foregroundStyle(selection == row.id ? Palette.text : Palette.textMuted)
                         }
                         .padding(.vertical, 4)
                     }
                     .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .padding(5).oatSurface()
                 }
                 .frame(width: 210)
-                Divider()
+                Divider().overlay(Palette.border)
                 if let row = rows.first(where: { $0.recording == selection }) ?? rows.first {
                     detail(row).id(row.recording)
                 } else {
                     Text(search.isEmpty && !transcribedOnly ? "No meetings yet" : "No matching meetings")
-                        .foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                        .foregroundStyle(Palette.textMuted).frame(maxWidth: .infinity)
                 }
             }
             .task(id: rows.map(\.recording)) {
@@ -166,6 +173,7 @@ struct MeetingsView: View {
                 Spacer()
                 if tab == "Summary" {
                     Button("Generate Summary…") { review = row }
+                        .buttonStyle(PrimaryButtonStyle())
                         .disabled(row.transcript.isEmpty || transcribing.contains(folder))
                 }
             }
@@ -182,6 +190,7 @@ struct MeetingsView: View {
                          : row.transcript)
                         .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .padding(12).oatSurface()
             } else {
                 let field: WritableKeyPath<Meeting, String> = tab == "Summary" ? \.summary : \.notes
                 let text = Binding(get: { row[keyPath: field] },
@@ -190,14 +199,16 @@ struct MeetingsView: View {
                     MarkdownEditor(text: text)
                 } else {
                     TextEditor(text: text).font(.body).accessibilityLabel(tab)
+                        .scrollContentBackground(.hidden).padding(8).oatSurface()
                 }
                 if library.failed.contains(id) {
                     HStack {
-                        Text("Changes couldn’t be saved.").foregroundStyle(.orange)
+                        Text("Changes couldn’t be saved.")
                         Button("Retry") { library.edit(id, field: field, text: row[keyPath: field]) }
                     }
+                    .notice(.error)
                 } else {
-                    Text("Edits save automatically on this Mac.").font(.caption).foregroundStyle(.secondary)
+                    Text("Edits save automatically on this Mac.").font(.caption).foregroundStyle(Palette.textMuted)
                 }
             }
         }

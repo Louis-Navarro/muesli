@@ -12,9 +12,10 @@ struct SummaryPreferences: View {
             Button("Restore default") { prompt = defaultSummaryPrompt() }
         }
         TextEditor(text: $prompt).font(.body).accessibilityLabel("Summary system prompt")
+            .scrollContentBackground(.hidden).padding(8).oatSurface()
         Text("This prompt accompanies every summary request. Keep credentials and private meeting details out of it.")
-            .font(.callout).foregroundStyle(.secondary)
-        Divider()
+            .font(.callout).notice(.info)
+        Divider().overlay(Palette.border)
         Text("Local server").font(.headline)
         HStack {
             Text("IPv4")
@@ -25,10 +26,10 @@ struct SummaryPreferences: View {
         if let url = SummaryDestination.local.endpoint(ip: ip, port: port) {
             Text(url.absoluteString).textSelection(.enabled)
         } else {
-            Text("Enter a loopback or private IPv4 address and a port from 1 to 65535.").foregroundStyle(.orange)
+            Text("Enter a loopback or private IPv4 address and a port from 1 to 65535.").notice(.error)
         }
         Text("Use an OpenAI-compatible server you trust. Local HTTP is unencrypted and sends no API key.")
-            .font(.callout).foregroundStyle(.secondary)
+            .font(.callout).notice(.warning)
     }
 }
 
@@ -57,12 +58,13 @@ struct SummaryReview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(result == nil ? "Generate Summary" : "Review Summary").font(.title2.bold())
-            Text(meeting.date).foregroundStyle(.secondary)
+            Text(meeting.date).foregroundStyle(Palette.textMuted)
             if let result {
                 ScrollView {
                     Text(verbatim: result).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if !meeting.summary.isEmpty { Text("Saving replaces the existing summary.").foregroundStyle(.orange) }
+                .padding(10).oatSurface()
+                if !meeting.summary.isEmpty { Text("Saving replaces the existing summary.").notice(.warning) }
             } else {
                 controls.disabled(task != nil)
                 ScrollView {
@@ -78,9 +80,9 @@ struct SummaryReview: View {
                     }
                     .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(10).background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+                .padding(10).oatSurface()
             }
-            if let failure { Text(failure).foregroundStyle(.orange) }
+            if let failure { Text(failure).notice(.error) }
             HStack {
                 if task != nil {
                     ProgressView().controlSize(.small)
@@ -93,10 +95,10 @@ struct SummaryReview: View {
                     Button(meeting.summary.isEmpty ? "Save Summary" : "Replace Summary") {
                         library.edit(meeting.recording, field: \.summary, text: result)
                         dismiss()
-                    }.buttonStyle(.borderedProminent)
+                    }.buttonStyle(PrimaryButtonStyle())
                 } else if let destination, task == nil {
                     Button("Send & Generate") { generate(destination) }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PrimaryButtonStyle())
                         .disabled(model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                                   prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                                   destination.endpoint(ip: ip, port: port) == nil || settings.busy)
@@ -104,6 +106,7 @@ struct SummaryReview: View {
             }
         }
         .padding(22).frame(width: 620, height: 550)
+        .muesliTheme()
         .onAppear { settings.load() }
         .onDisappear { task?.cancel() }
     }
@@ -131,6 +134,7 @@ struct SummaryReview: View {
                     Text("Using ChatGPT plan · \(account.email ?? "Account") · \(account.id.suffix(8))")
                     Spacer()
                     Link("Manage usage", destination: URL(string: "https://chatgpt.com/settings/usage")!)
+                        .foregroundStyle(Palette.primary)
                 }
                 if models.isEmpty {
                     Button("Load ChatGPT models") { loadModels() }
@@ -151,13 +155,13 @@ struct SummaryReview: View {
                 Text(destination == .local ? "Unencrypted HTTP. Only use a trusted server." :
                         destination == .api(.openRouter) ? "OpenRouter routes text to a model provider. Charges may apply." :
                         "Provider usage limits or charges may apply.")
-                    .foregroundStyle(.secondary).font(.callout)
+                    .font(.callout).notice(.warning)
             } else {
-                Text("Check your local server address in Advanced.").foregroundStyle(.orange)
+                Text("Check your local server address in Advanced.").notice(.error)
             }
         } else {
             Text("Add API keys or select a ChatGPT account in Providers. Configure a local server in Advanced.")
-                .foregroundStyle(.secondary)
+                .notice(.info)
         }
     }
 

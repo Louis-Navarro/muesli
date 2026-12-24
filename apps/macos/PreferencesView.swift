@@ -11,19 +11,14 @@ struct PreferencesView: View {
     @State private var search = ""
     @State private var section = "Models"
 
-    private let pink = Color(red: 0.96, green: 0.42, blue: 0.63)
     private let models = LocalModel.all
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 VStack(spacing: 6) {
-                    Text("muesli")
-                        .font(.system(size: 36, weight: .black, design: .rounded))
-                        .tracking(-1.5)
-                        .foregroundStyle(pink)
-                        .padding(.vertical, 8)
-                    Divider().padding(.bottom, 4)
+                    Wordmark().padding(.vertical, 10)
+                    Divider().overlay(Palette.border).padding(.bottom, 4)
                     sidebarButton("Meetings", icon: "waveform")
                     sidebarButton("Models", icon: "cpu")
                     sidebarButton("Providers", icon: "key")
@@ -33,7 +28,8 @@ struct PreferencesView: View {
                 }
                 .padding(8)
                 .frame(width: 150)
-                Divider()
+                .background(Palette.surface)
+                Divider().overlay(Palette.border)
                 VStack(alignment: .leading, spacing: 16) {
                     Text(section)
                         .font(.title2.weight(.semibold))
@@ -46,7 +42,7 @@ struct PreferencesView: View {
                     } else if section == "About" {
                         Text("Muesli \(version)").font(.headline)
                         Text("A local-first meeting notebook for macOS. Record your microphone and system audio in separate tracks on this Mac.")
-                        Text("Apache License 2.0").foregroundStyle(.secondary)
+                        Text("Apache License 2.0").foregroundStyle(Palette.textMuted)
                         Button("Third-party licenses") {
                             if let url = Bundle.main.url(forResource: "Notices", withExtension: "txt") {
                                 NSWorkspace.shared.open(url)
@@ -54,22 +50,24 @@ struct PreferencesView: View {
                         }
                         Text("Q8 models converted by Handy").font(.headline)
                         ForEach(models) { item in
-                            Link(item.title, destination: item.source)
+                            Link(destination: item.source) {
+                                Label(item.title, systemImage: "arrow.up.right.square")
+                            }
+                            .foregroundStyle(Palette.primary)
                         }
                     } else {
                         modelList
                         Text(downloads.failure ?? "Download from Hugging Face, then select a model. Audio stays on this Mac.")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
+                            .font(.callout).notice(downloads.failure == nil ? .info : .error)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Divider()
+            Divider().overlay(Palette.border)
             HStack(spacing: 7) {
-                Circle().fill(pink).frame(width: 7, height: 7)
+                Image(systemName: "cpu").foregroundStyle(Palette.primary)
                 Menu {
                     Picker("Local model", selection: $model) {
                         ForEach(models) { Text($0.title).tag($0.id) }
@@ -82,29 +80,28 @@ struct PreferencesView: View {
                 .fixedSize()
                 .accessibilityLabel("Selected model: \(model)")
                 Spacer()
-                Text("Muesli \(version)")
+                Text("Muesli \(version)").foregroundStyle(Palette.textMuted)
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
             .padding(.horizontal, 14)
             .frame(height: 36)
+            .background(Palette.surface)
         }
         .frame(width: section == "Meetings" ? 940 : 716, height: ["Meetings", "Providers", "Advanced"].contains(section) ? 600 : 460)
-        .background(Color(white: 0.15))
-        .tint(pink)
-        .preferredColorScheme(.dark)
+        .muesliTheme()
     }
 
     private func sidebarButton(_ title: String, icon: String) -> some View {
         let selected = section == title
         return Button { section = title } label: {
             HStack(spacing: 9) {
-                Image(systemName: icon).font(.system(size: 18)).frame(width: 22)
-                Text(title)
+                Image(systemName: icon).font(.system(size: 16)).frame(width: 22)
+                    .foregroundStyle(selected ? Palette.text : Palette.primary)
+                Text(title).fontWeight(selected ? .semibold : .regular)
                 Spacer()
             }
             .padding(10)
-            .background(selected ? pink.opacity(0.78) : .clear, in: RoundedRectangle(cornerRadius: 8))
+            .background(selected ? Palette.secondary : .clear, in: RoundedRectangle(cornerRadius: 8))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -116,9 +113,10 @@ struct PreferencesView: View {
             ProgressView(downloads.progress).labelsHidden().frame(width: 65)
             Button("Cancel") { downloads.cancel() }
         } else if downloads.installed.contains(item) {
-            Label("Installed", systemImage: "checkmark").foregroundStyle(.secondary)
+            Text("Installed").font(.callout).notice(.success)
         } else {
             Button("Download") { downloads.download(item) }
+                .buttonStyle(PrimaryButtonStyle())
                 .disabled(downloads.downloading != nil)
                 .accessibilityLabel("Download \(item.title)")
         }
@@ -129,7 +127,7 @@ struct PreferencesView: View {
         let matches = models.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }
         return VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Palette.textMuted)
                 TextField("Search models", text: $search)
                     .textFieldStyle(.plain)
                 if !search.isEmpty {
@@ -140,7 +138,7 @@ struct PreferencesView: View {
             }
             .padding(.horizontal, 18)
             .frame(height: 46)
-            Divider()
+            Divider().overlay(Palette.border)
             HStack {
                 Text("LOCAL MODELS")
                 Spacer()
@@ -148,12 +146,12 @@ struct PreferencesView: View {
             }
             .font(.caption.weight(.medium))
             .tracking(0.5)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.textMuted)
             .padding(.leading, 48)
             .padding(.trailing, 22)
             .frame(height: 34)
             if matches.isEmpty {
-                Text("No matching models").foregroundStyle(.secondary).padding()
+                Text("No matching models").foregroundStyle(Palette.textMuted).padding()
             }
             ForEach(matches) { item in
                 let selected = model == item.id
@@ -162,15 +160,15 @@ struct PreferencesView: View {
                         HStack(spacing: 10) {
                             Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                                 .font(.system(size: 18))
-                                .foregroundStyle(selected ? pink : .secondary)
+                                .foregroundStyle(selected ? Palette.primary : Palette.textMuted)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.title).fontWeight(.semibold)
                                 Text(item.id == "Whisper" ? "Base · Multilingual · Default" : "Multilingual")
-                                    .font(.callout).foregroundStyle(.secondary)
+                                    .font(.callout).foregroundStyle(Palette.textMuted)
                             }
                             Spacer()
                             Text(ByteCountFormatter.string(fromByteCount: item.bytes, countStyle: .file))
-                                .font(.callout).foregroundStyle(.secondary)
+                                .font(.callout).foregroundStyle(Palette.textMuted)
                         }
                         .frame(height: 56)
                         .contentShape(Rectangle())
@@ -180,11 +178,11 @@ struct PreferencesView: View {
                     downloadButton(item)
                 }
                 .padding(.horizontal, 14)
-                .background(selected ? Color.white.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 10))
+                .background(selected ? Palette.background : .clear, in: RoundedRectangle(cornerRadius: 8))
                 .padding(.horizontal, 7)
             }
             Spacer(minLength: 8)
         }
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.1)))
+        .oatSurface()
     }
 }

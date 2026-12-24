@@ -7,7 +7,7 @@ struct MuesliApp: App {
     @State private var started: Double?
     @State private var elapsed = 0.0
     @State private var busy: String?
-    @State private var message: String?
+    @State private var message: (text: String, status: Palette.Status)?
     @State private var interrupted = false
     @State private var folder: URL?
     private let root = LocalModel.home.appendingPathComponent("Recordings", isDirectory: true)
@@ -17,7 +17,7 @@ struct MuesliApp: App {
     @AppStorage("localTranscriptionModel") private var model = "Whisper"
     @AppStorage("lastRecordingID") private var lastRecordingID = ""
     @State private var transcribing = Set<URL>()
-    @State private var transcriptionMessage: String?
+    @State private var transcriptionMessage: (text: String, status: Palette.Status)?
     private let worker = TranscriptionWorker()
 
     private var lastRecording: URL? {
@@ -28,7 +28,7 @@ struct MuesliApp: App {
     private func transcribe(_ recording: URL) {
         lastRecordingID = recording.lastPathComponent
         guard let choice = LocalModel.all.first(where: { $0.id == model }) else {
-            transcriptionMessage = "Select a model in Preferences, then retry. Both tracks are saved."
+            transcriptionMessage = ("Select a model in Preferences, then retry. Both tracks are saved.", .warning)
             return
         }
         guard transcribing.insert(recording).inserted else { return }
@@ -37,21 +37,21 @@ struct MuesliApp: App {
             defer { transcribing.remove(recording) }
             do {
                 try await worker.run(folder: recording, model: choice, home: LocalModel.home)
-                if lastRecording == recording { transcriptionMessage = "Transcript ready · \(choice.title)" }
+                if lastRecording == recording { transcriptionMessage = ("Transcript ready · \(choice.title)", .success) }
             } catch {
                 if case TranscriptionError.Model = error { downloads.installed.remove(choice) }
                 guard lastRecording == recording else { return }
                 switch error {
                 case TranscriptionWorker.CleanupError.failed:
-                    transcriptionMessage = "Couldn’t remove echo. Both original tracks were kept. Check the files and free space, then retry."
+                    transcriptionMessage = ("Couldn’t remove echo. Both original tracks were kept. Check the files and free space, then retry.", .error)
                 case TranscriptionError.Model:
-                    transcriptionMessage = "Download \(choice.title) in Preferences, then retry. Both tracks are saved."
+                    transcriptionMessage = ("Download \(choice.title) in Preferences, then retry. Both tracks are saved.", .warning)
                 case TranscriptionError.NoSpeech:
-                    transcriptionMessage = "No speech detected. Both tracks were kept."
+                    transcriptionMessage = ("No speech detected. Both tracks were kept.", .info)
                 case TranscriptionError.Audio:
-                    transcriptionMessage = "Couldn’t transcribe both tracks. Check the recording or try another model."
+                    transcriptionMessage = ("Couldn’t transcribe both tracks. Check the recording or try another model.", .error)
                 default:
-                    transcriptionMessage = "Couldn’t save the transcript. Check free space and retry."
+                    transcriptionMessage = ("Couldn’t save the transcript. Check free space and retry.", .error)
                 }
             }
         }
@@ -71,7 +71,7 @@ struct MuesliApp: App {
             guard UUID(uuidString: url.lastPathComponent) != nil,
                   url.resolvingSymlinksInPath().path == root.resolvingSymlinksInPath()
                     .appendingPathComponent(url.lastPathComponent).path else {
-                message = "Select a completed recording in Muesli’s Recordings folder."
+                message = ("Select a completed recording in Muesli’s Recordings folder.", .warning)
                 return
             }
             folder = recording
@@ -103,8 +103,8 @@ struct MuesliApp: App {
         let id = folder.lastPathComponent
         await library.finishSaving()
         if library.failed.contains(id) {
-            message = [message, "Notes couldn’t be saved. Retry in Preferences → Meetings before quitting."]
-                .compactMap { $0 }.joined(separator: " ")
+            message = ([message?.text, "Notes couldn’t be saved. Retry in Preferences → Meetings before quitting."]
+                .compactMap { $0 }.joined(separator: " "), .error)
         }
     }
 
@@ -129,7 +129,7 @@ struct MuesliApp: App {
                 if interrupted { halt(final: true) }
             } catch {
                 _ = try? await capture.halt(final: true)
-                message = error.localizedDescription
+                message = (error.localizedDescription, .error)
                 await finishNote()
                 self.capture = nil
                 busy = nil
@@ -146,23 +146,36 @@ struct MuesliApp: App {
                 let end = try await capture.halt(final: final)
                 if let started { elapsed += end - started }
                 if final {
-                    message = "Saved both tracks locally."
+                    message = ("Saved both tracks locally.", .success)
                     await finishNote()
                     self.capture = nil
                     if let folder { transcribe(folder) }
                 }
             } catch {
-                message = "\(error.localizedDescription) Any partial audio has been kept."
+                message = ("\(error.localizedDescription) Any partial audio has been kept.", .error)
                 await finishNote()
                 self.capture = nil
             }
         }
     }
 
+    private static let menuIcon: NSImage = {
+        let icon = Wordmark.icon.copy() as! NSImage
+        icon.size = NSSize(width: 18, height: 18)
+        return icon
+    }()
+
     var body: some Scene {
-        MenuBarExtra("Muesli", systemImage: capture == nil ? "note.text" :
-                        started == nil && busy == nil ? "pause.circle.fill" : "record.circle.fill") {
+        MenuBarExtra {
             controls
+        } label: {
+            if capture == nil {
+                Image(nsImage: Self.menuIcon).renderingMode(.original).accessibilityLabel("Muesli")
+            } else {
+                let paused = started == nil && busy == nil
+                Image(systemName: paused ? "pause.circle.fill" : "record.circle.fill")
+                    .accessibilityLabel(paused ? "Muesli paused" : "Muesli recording")
+            }
         }
         .menuBarExtraStyle(.window)
 
@@ -183,36 +196,56 @@ struct MuesliApp: App {
     }
 
     private var controls: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Muesli \(version)")
-            Divider()
-            if let message { Text(message).fixedSize(horizontal: false, vertical: true) }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Wordmark()
+                Spacer()
+                Text(version).font(.caption).foregroundStyle(Palette.textMuted)
+            }
+            if let message {
+                Text(message.text).fixedSize(horizontal: false, vertical: true).notice(message.status)
+            }
             if let busy {
-                Text(busy)
+                Text(busy).notice(.info)
             } else if capture != nil {
                 TimelineView(.periodic(from: .now, by: 1)) { _ in
                     let seconds = Int(elapsed + (started.map { hostTime() - $0 } ?? 0))
                     Text("\(started == nil ? "Paused" : "Recording")  \(String(format: "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60))")
-                        .monospacedDigit()
+                        .font(.headline).monospacedDigit()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .notice(started == nil ? .paused : .recording)
                 }
                 HStack {
-                    if started == nil {
-                        Button("Resume", action: start)
-                    } else {
-                        Button("Pause") { halt(final: false) }
+                    Button {
+                        if started == nil { start() } else { halt(final: false) }
+                    } label: {
+                        Label(started == nil ? "Resume" : "Pause", systemImage: started == nil ? "play.fill" : "pause.fill")
+                            .frame(maxWidth: .infinity)
                     }
-                    Button("Stop") { halt(final: true) }
+                    .buttonStyle(PrimaryButtonStyle())
+                    Button { halt(final: true) } label: {
+                        Label("Stop", systemImage: "stop.fill").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(PrimaryButtonStyle(fill: Palette.Status.recording.color))
                 }
-                Button("Open Sticky Note", action: showNote)
+                Button(action: showNote) { Label("Open Sticky Note", systemImage: "note.text") }
             } else {
                 Text("Get everyone’s consent first. Allow microphone and screen recording access to save your voice and all system sound locally. No video is saved.")
+                    .foregroundStyle(Palette.text)
+                    .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Start Recording", action: start)
+                    .padding(12).oatSurface()
+                Button(action: start) {
+                    Label("Start Recording", systemImage: "record.circle")
+                        .frame(maxWidth: .infinity).padding(.vertical, 4)
+                }
+                .buttonStyle(PrimaryButtonStyle())
                 if !transcribing.isEmpty {
                     ProgressView("Removing echo and transcribing locally…").controlSize(.small)
                 }
                 if let transcriptionMessage {
-                    Text(transcriptionMessage).fixedSize(horizontal: false, vertical: true)
+                    Text(transcriptionMessage.text).fixedSize(horizontal: false, vertical: true)
+                        .notice(transcriptionMessage.status)
                 }
                 if let lastRecording, !transcribing.contains(lastRecording) {
                     let transcript = lastRecording.appendingPathComponent("Transcript.txt")
@@ -222,25 +255,33 @@ struct MuesliApp: App {
                         Button("Retry Transcription") { transcribe(lastRecording) }
                     }
                 }
-                Button("Transcribe Recording…", action: chooseRecording)
+                Button(action: chooseRecording) { Label("Transcribe Recording…", systemImage: "waveform") }
             }
             if let folder = folder ?? lastRecording {
-                Button("Show Recording in Finder") { NSWorkspace.shared.open(folder) }
-            }
-            Divider()
-            if #available(macOS 14, *) {
-                SettingsLink { Text("Preferences…") }
-                    .keyboardShortcut(",")
-            } else {
-                Button("Preferences…") {
-                    NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+                Button { NSWorkspace.shared.open(folder) } label: {
+                    Label("Show Recording in Finder", systemImage: "folder")
                 }
-                .keyboardShortcut(",")
             }
-            Button("Quit Muesli") { NSApplication.shared.terminate(nil) }
-                .disabled(capture != nil || !transcribing.isEmpty).keyboardShortcut("q")
+            Divider().overlay(Palette.border)
+            HStack {
+                if #available(macOS 14, *) {
+                    SettingsLink { Label("Preferences…", systemImage: "gearshape") }
+                        .keyboardShortcut(",")
+                } else {
+                    Button {
+                        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+                    } label: { Label("Preferences…", systemImage: "gearshape") }
+                    .keyboardShortcut(",")
+                }
+                Spacer()
+                Button("Quit Muesli") { NSApplication.shared.terminate(nil) }
+                    .disabled(capture != nil || !transcribing.isEmpty).keyboardShortcut("q")
+            }
         }
+        .buttonStyle(.borderless)
+        .foregroundStyle(Palette.primary)
         .frame(width: 280)
         .padding()
+        .muesliTheme()
     }
 }

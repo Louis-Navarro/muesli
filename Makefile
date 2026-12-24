@@ -8,18 +8,26 @@ LIB := target/debug/libmuesli_ffi.a
 GEN := target/generated
 SWIFT_CORE := $(GEN)/muesli_ffi.swift -Xcc -fmodule-map-file=$(GEN)/muesli_ffiFFI.modulemap \
 	$(LIB) -lc++ -lsqlite3 -framework Accelerate -framework Metal
-PROVIDERS := apps/macos/ChatGPT.swift apps/macos/ChatCallback.swift apps/macos/ProvidersView.swift apps/macos/SummaryRequest.swift
+PROVIDERS := apps/macos/ChatGPT.swift apps/macos/ChatCallback.swift apps/macos/ProvidersView.swift apps/macos/SummaryRequest.swift apps/macos/Theme.swift
 
 .PHONY: build run test test-capture test-long test-models cmake
 cmake:
 	@command -v cmake >/dev/null || uv pip install --target target/build-tools cmake==3.31.6
 
-build: cmake
+target/AppIcon.icns: icon.svg
+	mkdir -p target/AppIcon.iconset
+	@set -e; for size in 16 32 128 256 512; do \
+		sips -s format png -Z $$size $< --out target/AppIcon.iconset/icon_$${size}x$${size}.png >/dev/null; \
+		sips -s format png -Z $$((size * 2)) $< --out target/AppIcon.iconset/icon_$${size}x$${size}@2x.png >/dev/null; \
+	done
+	iconutil -c icns target/AppIcon.iconset -o $@
+
+build: cmake target/AppIcon.icns
 	cargo build --locked -p muesli-ffi --lib
 	cargo run --locked --features bindgen -p muesli-ffi --bin uniffi-bindgen -- \
 		generate --library $(LIB) --language swift --out-dir $(GEN) --no-format
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
-	cp LICENSE apps/macos/Notices.txt $(APP)/Contents/Resources/
+	cp LICENSE apps/macos/Notices.txt target/AppIcon.icns $(APP)/Contents/Resources/
 	cp apps/macos/Info.plist $(APP)/Contents/
 	xcrun swiftc -parse-as-library apps/macos/*.swift $(SWIFT_CORE) -o $(BIN)
 	codesign --force --sign - $(APP)
@@ -37,6 +45,7 @@ test: build test-capture
 	target/library-tests
 	xcrun swiftc $(PROVIDERS) apps/macos/tests/ProviderTests.swift $(SWIFT_CORE) -o target/provider-tests
 	target/provider-tests
+	test -s $(APP)/Contents/Resources/$$(plutil -extract CFBundleIconFile raw $(APP)/Contents/Info.plist)
 	codesign --verify --strict $(APP)
 	test "$$($(BIN) --version)" = "$$(awk -F '"' '/^version =/ {print $$2}' Cargo.toml)"
 
