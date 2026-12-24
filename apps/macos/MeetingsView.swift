@@ -57,8 +57,24 @@ final class MeetingLibrary: ObservableObject {
                         result[i].notes = draft.notes
                     }
                 }
+                let loaded = Set(result.map(\.recording))
+                result += self.rows.filter { self.pending[$0.recording] != nil && !loaded.contains($0.recording) }
                 self.rows = result
             }
+        }
+    }
+
+    func editRecordingNotes(_ id: String, text: String) {
+        if !rows.contains(where: { $0.recording == id }) {
+            rows.insert(Meeting(recording: id, timestamp: Int64(Date().timeIntervalSince1970),
+                                summary: "", notes: "", transcript: ""), at: 0)
+        }
+        edit(id, field: \.notes, text: text)
+    }
+
+    func finishSaving() async {
+        await withCheckedContinuation { continuation in
+            queue.async { DispatchQueue.main.async { continuation.resume() } }
         }
     }
 
@@ -155,9 +171,13 @@ struct MeetingsView: View {
                 }
             } else {
                 let field: WritableKeyPath<Meeting, String> = tab == "Summary" ? \.summary : \.notes
-                TextEditor(text: Binding(get: { row[keyPath: field] },
-                                         set: { library.edit(id, field: field, text: $0) }))
-                    .font(.body).accessibilityLabel(tab).id(tab)
+                let text = Binding(get: { row[keyPath: field] },
+                                   set: { library.edit(id, field: field, text: $0) })
+                if tab == "Notes" {
+                    MarkdownEditor(text: text)
+                } else {
+                    TextEditor(text: text).font(.body).accessibilityLabel(tab)
+                }
                 if library.failed.contains(id) {
                     HStack {
                         Text("Changes couldn’t be saved.").foregroundStyle(.orange)

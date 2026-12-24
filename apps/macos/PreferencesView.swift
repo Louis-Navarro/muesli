@@ -5,7 +5,7 @@ struct PreferencesView: View {
     @ObservedObject var downloads: ModelDownloads
     let activeRecording: URL?
     let transcribing: Set<URL>
-    @StateObject private var library = MeetingLibrary()
+    @ObservedObject var library: MeetingLibrary
     @AppStorage("localTranscriptionModel") private var model = "Whisper"
     @State private var search = ""
     @State private var section = "Models"

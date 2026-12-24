@@ -31,7 +31,7 @@ clean:
 
 test: build test-capture
 	cargo test --locked --workspace
-	xcrun swiftc apps/macos/LocalModels.swift apps/macos/MeetingsView.swift apps/macos/PlaybackView.swift \
+	xcrun swiftc apps/macos/LocalModels.swift apps/macos/MeetingsView.swift apps/macos/PlaybackView.swift apps/macos/StickyNote.swift \
 		apps/macos/tests/LibraryTests.swift $(SWIFT_CORE) -o target/library-tests
 	target/library-tests
 	codesign --verify --strict $(APP)

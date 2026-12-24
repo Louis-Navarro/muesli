@@ -1,4 +1,5 @@
 import AVFoundation
+import AppKit
 import SQLite3
 
 @main
@@ -31,6 +32,49 @@ struct LibraryTests {
         precondition(rows.count == 2 && rows.contains { $0.recording == pending && $0.transcript.isEmpty })
         let row = rows.first { $0.recording == id }!
         precondition(row.matches("plan") && row.matches("follow") && row.transcript == "Retry")
+
+        _ = NSApplication.shared
+        let library = MeetingLibrary(home: home)
+        let panel = stickyPanel(library: library, id: pending)
+        panel.contentView!.layoutSubtreeIfNeeded()
+        func findEditor(_ view: NSView) -> MarkdownTextView? {
+            if let editor = view as? MarkdownTextView { return editor }
+            return view.subviews.compactMap(findEditor).first
+        }
+        let editor = findEditor(panel.contentView!)!
+        precondition(editor.frame.width > 0 && panel.makeFirstResponder(editor))
+        editor.string = "🍎 Agenda"
+        editor.setSelectedRange(NSRange(location: 3, length: 6))
+        let bold = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .control,
+                                    timestamp: 0, windowNumber: panel.windowNumber, context: nil,
+                                    characters: "\u{2}", charactersIgnoringModifiers: "b",
+                                    isARepeat: false, keyCode: 11)!
+        precondition(editor.performKeyEquivalent(with: bold))
+        precondition(editor.string == "🍎 **Agenda**")
+        let font = editor.textStorage!.attribute(.font, at: 5, effectiveRange: nil) as! NSFont
+        precondition(NSFontManager.shared.traits(of: font).contains(.boldFontMask))
+        editor.format("b")
+        precondition(editor.string == "🍎 Agenda")
+        editor.format("i")
+        precondition(editor.string == "🍎 _Agenda_")
+        editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0))
+        editor.format("n")
+        editor.insertNewline(nil)
+        precondition(editor.string == "1. 🍎 _Agenda_\n2. ")
+        editor.insertNewline(nil)
+        editor.format("l")
+        editor.insertText("Next", replacementRange: editor.selectedRange())
+        precondition(editor.string == "1. 🍎 _Agenda_\n- Next")
+        panel.close()
+        await library.finishSaving()
+        let restored = stickyPanel(library: library, id: pending)
+        restored.contentView!.layoutSubtreeIfNeeded()
+        precondition(findEditor(restored.contentView!)?.string == editor.string)
+        restored.close()
+        let reopened = try Meeting.load(home: home)
+        precondition(reopened.first { $0.recording == pending }?.notes == editor.string)
+        precondition(reopened.first { $0.recording == id }?.notes == "Follow up")
+        print("Live Markdown, lists and sticky note recovery passed")
 
         let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1)!
         let silence = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 96_000)!

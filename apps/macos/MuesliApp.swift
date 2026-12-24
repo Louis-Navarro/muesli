@@ -12,6 +12,8 @@ struct MuesliApp: App {
     @State private var folder: URL?
     private let root = LocalModel.home.appendingPathComponent("Recordings", isDirectory: true)
     @StateObject private var downloads = ModelDownloads()
+    @StateObject private var library = MeetingLibrary()
+    @State private var sticky: NSPanel?
     @AppStorage("localTranscriptionModel") private var model = "Whisper"
     @AppStorage("lastRecordingID") private var lastRecordingID = ""
     @State private var transcribing = Set<URL>()
@@ -84,6 +86,27 @@ struct MuesliApp: App {
         }
     }
 
+    private func showNote() {
+        guard let folder else { return }
+        if sticky == nil {
+            sticky = stickyPanel(library: library, id: folder.lastPathComponent)
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        sticky?.makeKeyAndOrderFront(nil)
+    }
+
+    private func finishNote() async {
+        guard let sticky, let folder else { return }
+        sticky.close()
+        self.sticky = nil
+        let id = folder.lastPathComponent
+        await library.finishSaving()
+        if library.failed.contains(id) {
+            message = [message, "Notes couldn’t be saved. Retry in Preferences → Meetings before quitting."]
+                .compactMap { $0 }.joined(separator: " ")
+        }
+    }
+
     private func start() {
         busy = "Starting…"
         interrupted = false
@@ -105,9 +128,10 @@ struct MuesliApp: App {
                 if interrupted { halt(final: true) }
             } catch {
                 _ = try? await capture.halt(final: true)
+                message = error.localizedDescription
+                await finishNote()
                 self.capture = nil
                 busy = nil
-                message = error.localizedDescription
             }
         }
     }
@@ -121,13 +145,15 @@ struct MuesliApp: App {
                 let end = try await capture.halt(final: final)
                 if let started { elapsed += end - started }
                 if final {
-                    self.capture = nil
                     message = "Saved both tracks locally."
+                    await finishNote()
+                    self.capture = nil
                     if let folder { transcribe(folder) }
                 }
             } catch {
-                self.capture = nil
                 message = "\(error.localizedDescription) Any partial audio has been kept."
+                await finishNote()
+                self.capture = nil
             }
         }
     }
@@ -141,7 +167,8 @@ struct MuesliApp: App {
 
         Settings {
             PreferencesView(version: version, downloads: downloads,
-                            activeRecording: capture == nil ? nil : folder, transcribing: transcribing)
+                            activeRecording: capture == nil ? nil : folder, transcribing: transcribing,
+                            library: library)
                 .onAppear { NSApp.activate(ignoringOtherApps: true) }
         }
     }
@@ -167,6 +194,7 @@ struct MuesliApp: App {
                     }
                     Button("Stop") { halt(final: true) }
                 }
+                Button("Open Sticky Note", action: showNote)
             } else {
                 Text("Get everyone’s consent first. Allow microphone and screen recording access to save your voice and all system sound locally. No video is saved.")
                     .fixedSize(horizontal: false, vertical: true)
