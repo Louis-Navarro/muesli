@@ -13,7 +13,7 @@ enum APIProvider: String, CaseIterable {
 
 actor ProviderKeychain {
     private let service: String
-    init(service: String = "org.muesli.local.providers") { self.service = service }
+    init(service: String = "ltnj.muesli.local.providers") { self.service = service }
 
     private func query(_ name: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,

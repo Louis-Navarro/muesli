@@ -11,7 +11,7 @@ func authorize(microphone: () async -> Bool, system: () async throws -> SCDispla
 }
 
 final class Capture: NSObject, SCStreamOutput, SCStreamDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
-    private let queue = DispatchQueue(label: "org.muesli.capture", autoreleaseFrequency: .workItem)
+    private let queue = DispatchQueue(label: "ltnj.muesli.capture", autoreleaseFrequency: .workItem)
     private let session = AVCaptureSession()
     private var stream: SCStream?
     private var tracks: Tracks?

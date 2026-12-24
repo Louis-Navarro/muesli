@@ -31,7 +31,7 @@ struct ProviderTests {
         let api = APIProvider.openAI
         precondition(api.key("\n ") == nil && api.key("a\nb") == nil && api.key(" key ") == Data("key".utf8))
         if CommandLine.arguments.contains("--keychain") {
-            let store = ProviderKeychain(service: "org.muesli.local.test.\(UUID())")
+            let store = ProviderKeychain(service: "ltnj.muesli.local.test.\(UUID())")
             try await store.write(api.key("synthetic"), to: api.rawValue)
             try await store.write(api.key("replacement"), to: api.rawValue)
             let saved = try await store.read(api.rawValue)
@@ -115,7 +115,7 @@ struct ProviderTests {
 
     @MainActor static func summaries(session: URLSession, account: ChatAccount) async throws {
         if CommandLine.arguments.contains("--keychain") {
-            let store = ProviderKeychain(service: "org.muesli.local.test.\(UUID())")
+            let store = ProviderKeychain(service: "ltnj.muesli.local.test.\(UUID())")
             let settings = ProviderSettings(store: store)
             settings.accounts = [ChatAccount(id: account.id, subject: account.subject, email: nil,
                                               tokens: account.tokens, savedAt: .distantPast)]

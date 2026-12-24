@@ -18,7 +18,7 @@
     <key>CFBundleIconFile</key>
     <string>AppIcon.icns</string>
     <key>CFBundleIdentifier</key>
-    <string>org.muesli.local</string>
+    <string>ltnj.muesli.local</string>
     <key>CFBundleName</key>
     <string>Muesli</string>
     <key>CFBundlePackageType</key>
