@@ -3,9 +3,12 @@ import SwiftUI
 struct PreferencesView: View {
     let version: String
     @ObservedObject var downloads: ModelDownloads
+    let activeRecording: URL?
+    let transcribing: Set<URL>
+    @StateObject private var library = MeetingLibrary()
     @AppStorage("localTranscriptionModel") private var model = "Whisper"
     @State private var search = ""
-    @State private var showAbout = false
+    @State private var section = "Models"
 
     private let pink = Color(red: 0.96, green: 0.42, blue: 0.63)
     private let models = LocalModel.all
@@ -20,17 +23,20 @@ struct PreferencesView: View {
                         .foregroundStyle(pink)
                         .padding(.vertical, 8)
                     Divider().padding(.bottom, 4)
-                    sidebarButton("Models", icon: "cpu", about: false)
-                    sidebarButton("About", icon: "info.circle", about: true)
+                    sidebarButton("Meetings", icon: "waveform")
+                    sidebarButton("Models", icon: "cpu")
+                    sidebarButton("About", icon: "info.circle")
                     Spacer()
                 }
                 .padding(8)
                 .frame(width: 150)
                 Divider()
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(showAbout ? "About" : "Models")
+                    Text(section)
                         .font(.title2.weight(.semibold))
-                    if showAbout {
+                    if section == "Meetings" {
+                        MeetingsView(library: library, activeRecording: activeRecording, transcribing: transcribing)
+                    } else if section == "About" {
                         Text("Muesli \(version)").font(.headline)
                         Text("A local-first meeting notebook for macOS. Record your microphone and system audio in separate tracks on this Mac.")
                         Text("Apache License 2.0").foregroundStyle(.secondary)
@@ -76,15 +82,15 @@ struct PreferencesView: View {
             .padding(.horizontal, 14)
             .frame(height: 36)
         }
-        .frame(width: 716, height: 460)
+        .frame(width: section == "Meetings" ? 940 : 716, height: section == "Meetings" ? 600 : 460)
         .background(Color(white: 0.15))
         .tint(pink)
         .preferredColorScheme(.dark)
     }
 
-    private func sidebarButton(_ title: String, icon: String, about: Bool) -> some View {
-        let selected = showAbout == about
-        return Button { showAbout = about } label: {
+    private func sidebarButton(_ title: String, icon: String) -> some View {
+        let selected = section == title
+        return Button { section = title } label: {
             HStack(spacing: 9) {
                 Image(systemName: icon).font(.system(size: 18)).frame(width: 22)
                 Text(title)

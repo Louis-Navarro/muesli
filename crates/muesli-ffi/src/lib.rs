@@ -1,7 +1,43 @@
 uniffi::setup_scaffolding!();
 
+use muesli_core::library;
 use muesli_core::transcription::{Failure, Transcription};
 use std::sync::Mutex;
+
+#[derive(uniffi::Record)]
+pub struct Meeting {
+    pub recording: String,
+    pub timestamp: i64,
+    pub summary: String,
+    pub notes: String,
+    pub transcript: String,
+}
+
+#[uniffi::export]
+pub fn list_meetings(database: String) -> Result<Vec<Meeting>, TranscriptionError> {
+    let rows = library::meetings(database.as_ref()).map_err(|_| TranscriptionError::Storage)?;
+    Ok(rows
+        .into_iter()
+        .map(|m| Meeting {
+            recording: m.recording,
+            timestamp: m.timestamp,
+            summary: m.summary,
+            notes: m.notes,
+            transcript: m.transcript,
+        })
+        .collect())
+}
+
+#[uniffi::export]
+pub fn save_meeting_text(
+    database: String,
+    recording: String,
+    summary: String,
+    notes: String,
+) -> Result<(), TranscriptionError> {
+    library::save(database.as_ref(), &recording, &summary, &notes)
+        .map_err(|_| TranscriptionError::Storage)
+}
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum TranscriptionError {

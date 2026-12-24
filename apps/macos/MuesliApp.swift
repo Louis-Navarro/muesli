@@ -140,7 +140,8 @@ struct MuesliApp: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            PreferencesView(version: version, downloads: downloads)
+            PreferencesView(version: version, downloads: downloads,
+                            activeRecording: capture == nil ? nil : folder, transcribing: transcribing)
                 .onAppear { NSApp.activate(ignoringOtherApps: true) }
         }
     }

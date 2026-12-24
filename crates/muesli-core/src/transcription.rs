@@ -124,12 +124,7 @@ fn render(text: &mut String, mut lines: Vec<Line>) {
 }
 
 fn store(db: &Connection, recording: &str, model: &str, text: &str) -> rusqlite::Result<()> {
-    db.execute_batch(
-        "CREATE TABLE IF NOT EXISTS transcripts (
-        recording TEXT PRIMARY KEY NOT NULL, model TEXT NOT NULL, body TEXT NOT NULL,
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )",
-    )?;
+    crate::library::initialize(db)?;
     db.execute(
         "INSERT INTO transcripts (recording, model, body) VALUES (?1, ?2, ?3)
                 ON CONFLICT(recording) DO UPDATE SET model=excluded.model, body=excluded.body,
