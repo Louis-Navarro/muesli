@@ -1,6 +1,7 @@
 import SwiftUI
 
-extension Meeting {
+extension Meeting: Identifiable {
+    public var id: String { recording }
     var date: String {
         Date(timeIntervalSince1970: Double(timestamp)).formatted(date: .abbreviated, time: .standard)
     }
@@ -101,12 +102,14 @@ final class MeetingLibrary: ObservableObject {
 
 struct MeetingsView: View {
     @ObservedObject var library: MeetingLibrary
+    let providers: ProviderSettings
     let activeRecording: URL?
     let transcribing: Set<URL>
     @State private var query = ""
     @State private var selection: String?
     @State private var tab = "Summary"
     @State private var transcribedOnly = false
+    @State private var review: Meeting?
 
     var body: some View {
         let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -149,13 +152,23 @@ struct MeetingsView: View {
             }
         }
         .task(id: [activeRecording] + transcribing.sorted { $0.path < $1.path }) { library.reload() }
+        .sheet(item: $review) { row in
+            SummaryReview(meeting: row, library: library, settings: providers)
+        }
     }
 
     private func detail(_ row: Meeting) -> some View {
         let id = row.recording
         let folder = LocalModel.home.appendingPathComponent("Recordings/\(id)", isDirectory: true)
         return VStack(alignment: .leading, spacing: 14) {
-            Text(row.date).font(.headline)
+            HStack {
+                Text(row.date).font(.headline)
+                Spacer()
+                if tab == "Summary" {
+                    Button("Generate Summary…") { review = row }
+                        .disabled(row.transcript.isEmpty || transcribing.contains(folder))
+                }
+            }
             PlaybackView(folder: folder)
             Picker("Meeting content", selection: $tab) {
                 Text("Summary").tag("Summary")

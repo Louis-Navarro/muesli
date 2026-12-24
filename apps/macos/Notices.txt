@@ -33,6 +33,8 @@ fallible-streaming-iterator: Copyright (c) 2016 The fallible-streaming-iterator 
 smallvec: Copyright (c) 2018 The Servo Project Developers
 log and bitflags: Copyright (c) 2014 The Rust Project Developers
 thiserror: https://github.com/dtolnay/thiserror
+serde_json, serde_core, itoa and zmij: https://github.com/dtolnay
+memchr: Copyright (c) 2015 Andrew Gallant
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

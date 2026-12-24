@@ -8,6 +8,7 @@ LIB := target/debug/libmuesli_ffi.a
 GEN := target/generated
 SWIFT_CORE := $(GEN)/muesli_ffi.swift -Xcc -fmodule-map-file=$(GEN)/muesli_ffiFFI.modulemap \
 	$(LIB) -lc++ -lsqlite3 -framework Accelerate -framework Metal
+PROVIDERS := apps/macos/ChatGPT.swift apps/macos/ChatCallback.swift apps/macos/ProvidersView.swift apps/macos/SummaryRequest.swift
 
 .PHONY: build run test test-capture test-long test-models cmake
 cmake:
@@ -32,8 +33,10 @@ clean:
 test: build test-capture
 	cargo test --locked --workspace
 	xcrun swiftc apps/macos/LocalModels.swift apps/macos/MeetingsView.swift apps/macos/PlaybackView.swift apps/macos/StickyNote.swift \
-		apps/macos/tests/LibraryTests.swift $(SWIFT_CORE) -o target/library-tests
+		apps/macos/SummaryReview.swift $(PROVIDERS) apps/macos/tests/LibraryTests.swift $(SWIFT_CORE) -o target/library-tests
 	target/library-tests
+	xcrun swiftc $(PROVIDERS) apps/macos/tests/ProviderTests.swift $(SWIFT_CORE) -o target/provider-tests
+	target/provider-tests
 	codesign --verify --strict $(APP)
 	test "$$($(BIN) --version)" = "$$(awk -F '"' '/^version =/ {print $$2}' Cargo.toml)"
 

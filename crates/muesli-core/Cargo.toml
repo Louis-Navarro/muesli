@@ -6,4 +6,5 @@ license.workspace = true
 
 [dependencies]
 rusqlite = { version = "0.44", default-features = false }
+serde_json = "1"
 transcribe-cpp = "=0.6.0"

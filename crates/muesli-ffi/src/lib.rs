@@ -1,8 +1,55 @@
 uniffi::setup_scaffolding!();
 
 use muesli_core::library;
+use muesli_core::summary;
 use muesli_core::transcription::{Failure, Transcription};
 use std::sync::Mutex;
+
+#[derive(uniffi::Enum)]
+pub enum SummaryFormat {
+    Chat,
+    Router,
+    Anthropic,
+    Responses,
+}
+
+impl From<SummaryFormat> for summary::Format {
+    fn from(format: SummaryFormat) -> Self {
+        match format {
+            SummaryFormat::Chat => Self::Chat,
+            SummaryFormat::Router => Self::Router,
+            SummaryFormat::Anthropic => Self::Anthropic,
+            SummaryFormat::Responses => Self::Responses,
+        }
+    }
+}
+
+#[uniffi::export]
+pub fn default_summary_prompt() -> String {
+    summary::DEFAULT_PROMPT.to_owned()
+}
+
+#[uniffi::export]
+pub fn summary_payload(
+    format: SummaryFormat,
+    model: String,
+    prompt: String,
+    transcript: String,
+    notes: Option<String>,
+) -> Vec<u8> {
+    summary::request(
+        format.into(),
+        &model,
+        &prompt,
+        &transcript,
+        notes.as_deref(),
+    )
+}
+
+#[uniffi::export]
+pub fn summary_report(format: SummaryFormat, data: Vec<u8>) -> Option<String> {
+    summary::report(format.into(), &data)
+}
 
 #[derive(uniffi::Record)]
 pub struct Meeting {

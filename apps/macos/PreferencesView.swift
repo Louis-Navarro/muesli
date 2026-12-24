@@ -6,6 +6,7 @@ struct PreferencesView: View {
     let activeRecording: URL?
     let transcribing: Set<URL>
     @ObservedObject var library: MeetingLibrary
+    @StateObject private var providers = ProviderSettings()
     @AppStorage("localTranscriptionModel") private var model = "Whisper"
     @State private var search = ""
     @State private var section = "Models"
@@ -25,6 +26,8 @@ struct PreferencesView: View {
                     Divider().padding(.bottom, 4)
                     sidebarButton("Meetings", icon: "waveform")
                     sidebarButton("Models", icon: "cpu")
+                    sidebarButton("Providers", icon: "key")
+                    sidebarButton("Advanced", icon: "slider.horizontal.3")
                     sidebarButton("About", icon: "info.circle")
                     Spacer()
                 }
@@ -35,7 +38,11 @@ struct PreferencesView: View {
                     Text(section)
                         .font(.title2.weight(.semibold))
                     if section == "Meetings" {
-                        MeetingsView(library: library, activeRecording: activeRecording, transcribing: transcribing)
+                        MeetingsView(library: library, providers: providers, activeRecording: activeRecording, transcribing: transcribing)
+                    } else if section == "Providers" {
+                        ProvidersView(settings: providers)
+                    } else if section == "Advanced" {
+                        SummaryPreferences()
                     } else if section == "About" {
                         Text("Muesli \(version)").font(.headline)
                         Text("A local-first meeting notebook for macOS. Record your microphone and system audio in separate tracks on this Mac.")
@@ -82,7 +89,7 @@ struct PreferencesView: View {
             .padding(.horizontal, 14)
             .frame(height: 36)
         }
-        .frame(width: section == "Meetings" ? 940 : 716, height: section == "Meetings" ? 600 : 460)
+        .frame(width: section == "Meetings" ? 940 : 716, height: ["Meetings", "Providers", "Advanced"].contains(section) ? 600 : 460)
         .background(Color(white: 0.15))
         .tint(pink)
         .preferredColorScheme(.dark)
