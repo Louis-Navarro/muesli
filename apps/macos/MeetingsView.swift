@@ -169,7 +169,7 @@ struct MeetingsView: View {
                         .disabled(row.transcript.isEmpty || transcribing.contains(folder))
                 }
             }
-            PlaybackView(folder: folder)
+            PlaybackView(folder: folder).id(transcribing.contains(folder))
             Picker("Meeting content", selection: $tab) {
                 Text("Summary").tag("Summary")
                 Text("Handwritten Notes").tag("Notes")

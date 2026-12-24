@@ -34,10 +34,14 @@ private final class TrackReader {
 
 // Serialize jobs so a second meeting never loads a second model concurrently.
 actor TranscriptionWorker {
+    enum CleanupError: Error { case failed }
+
     func run(folder: URL, model: LocalModel, home: URL) throws {
+        let cleaned: URL
+        do { cleaned = try Echo.prepare(in: folder) } catch { throw CleanupError.failed }
         let file = home.appendingPathComponent("Models/\(model.filename)")
         do { try model.verify(file) } catch { throw TranscriptionError.Model }
-        let mic = try TrackReader(folder.appendingPathComponent("microphone.caf"))
+        let mic = try TrackReader(cleaned)
         let system = try TrackReader(folder.appendingPathComponent("system.caf"))
         let engine = try LocalTranscriber(path: file.path)
         while try autoreleasepool(invoking: {

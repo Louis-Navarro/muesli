@@ -27,9 +27,8 @@ struct MuesliApp: App {
 
     private func transcribe(_ recording: URL) {
         lastRecordingID = recording.lastPathComponent
-        guard let choice = LocalModel.all.first(where: { $0.id == model }),
-              downloads.installed.contains(choice) else {
-            transcriptionMessage = "Download \(model) in Preferences, then retry. Both tracks are saved."
+        guard let choice = LocalModel.all.first(where: { $0.id == model }) else {
+            transcriptionMessage = "Select a model in Preferences, then retry. Both tracks are saved."
             return
         }
         guard transcribing.insert(recording).inserted else { return }
@@ -43,8 +42,10 @@ struct MuesliApp: App {
                 if case TranscriptionError.Model = error { downloads.installed.remove(choice) }
                 guard lastRecording == recording else { return }
                 switch error {
+                case TranscriptionWorker.CleanupError.failed:
+                    transcriptionMessage = "Couldn’t remove echo. Both original tracks were kept. Check the files and free space, then retry."
                 case TranscriptionError.Model:
-                    transcriptionMessage = "Download \(choice.title) again in Preferences, then retry."
+                    transcriptionMessage = "Download \(choice.title) in Preferences, then retry. Both tracks are saved."
                 case TranscriptionError.NoSpeech:
                     transcriptionMessage = "No speech detected. Both tracks were kept."
                 case TranscriptionError.Audio:
@@ -200,7 +201,7 @@ struct MuesliApp: App {
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Start Recording", action: start)
                 if !transcribing.isEmpty {
-                    ProgressView("Transcribing locally…").controlSize(.small)
+                    ProgressView("Removing echo and transcribing locally…").controlSize(.small)
                 }
                 if let transcriptionMessage {
                     Text(transcriptionMessage).fixedSize(horizontal: false, vertical: true)

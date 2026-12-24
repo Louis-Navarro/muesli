@@ -32,8 +32,8 @@ clean:
 
 test: build test-capture
 	cargo test --locked --workspace
-	xcrun swiftc apps/macos/LocalModels.swift apps/macos/MeetingsView.swift apps/macos/PlaybackView.swift apps/macos/StickyNote.swift \
-		apps/macos/SummaryReview.swift $(PROVIDERS) apps/macos/tests/LibraryTests.swift $(SWIFT_CORE) -o target/library-tests
+	xcrun swiftc apps/macos/LocalModels.swift apps/macos/MeetingsView.swift apps/macos/PlaybackView.swift apps/macos/Echo.swift apps/macos/StickyNote.swift \
+		apps/macos/Transcription.swift apps/macos/SummaryReview.swift $(PROVIDERS) apps/macos/tests/LibraryTests.swift $(SWIFT_CORE) -o target/library-tests
 	target/library-tests
 	xcrun swiftc $(PROVIDERS) apps/macos/tests/ProviderTests.swift $(SWIFT_CORE) -o target/provider-tests
 	target/provider-tests
@@ -48,6 +48,6 @@ test-capture test-long:
 test-models: build
 	say -o target/fixture.aiff "Today we are testing the local transcription system. The meeting starts tomorrow at ten o'clock."
 	afconvert -f caff -d LEI16@48000 -c 1 target/fixture.aiff target/fixture.caf
-	xcrun swiftc apps/macos/LocalModels.swift apps/macos/Transcription.swift \
+	xcrun swiftc apps/macos/LocalModels.swift apps/macos/Echo.swift apps/macos/Transcription.swift \
 		apps/macos/tests/TranscriptionTests.swift $(SWIFT_CORE) -o target/transcription-tests
 	target/transcription-tests $(MODELS)

@@ -109,6 +109,26 @@ impl From<Failure> for TranscriptionError {
     }
 }
 
+#[derive(Default, uniffi::Object)]
+pub struct EchoCanceller(Mutex<muesli_core::echo::EchoCanceller>);
+
+#[uniffi::export]
+impl EchoCanceller {
+    #[uniffi::constructor]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn process(
+        &self,
+        mic: Vec<u8>,
+        system: Vec<u8>,
+        last: bool,
+    ) -> Result<Vec<u8>, TranscriptionError> {
+        Ok(self.0.lock().unwrap().process(&mic, &system, last)?)
+    }
+}
+
 #[derive(uniffi::Object)]
 pub struct LocalTranscriber(Mutex<Transcription>);
 

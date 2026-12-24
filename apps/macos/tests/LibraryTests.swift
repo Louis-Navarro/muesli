@@ -80,13 +80,51 @@ struct LibraryTests {
         let silence = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 96_000)!
         silence.frameLength = silence.frameCapacity
         silence.floatChannelData![0].initialize(repeating: 0, count: Int(silence.frameLength))
-        for name in ["microphone.caf", "system.caf"] {
-            let file = try AVAudioFile(forWriting: folder.appendingPathComponent(name), settings: format.settings)
-            try file.write(from: silence)
+        let mic = folder.appendingPathComponent("microphone.caf")
+        let system = folder.appendingPathComponent("system.caf")
+        let clean = folder.appendingPathComponent(Echo.filename)
+        let pcm = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 48_000, channels: 1, interleaved: true)!
+        for url in [system, mic] {
+            try autoreleasepool {
+                let file = try AVAudioFile(forWriting: url, settings: pcm.settings)
+                if url == mic { silence.floatChannelData![0][95_980] = 0.5 }
+                try file.write(from: silence)
+            }
         }
         let audio = MeetingPlayback()
         await audio.load(folder)
         precondition(audio.players.count == 2 && audio.duration == 2)
+        precondition(audio.players[.microphone]?.url == mic)
+        let originals = try [mic, system].map { try Data(contentsOf: $0) }
+        let worker = TranscriptionWorker()
+        do {
+            try await worker.run(folder: folder, model: LocalModel.all[0], home: home)
+            fatalError("accepted missing model")
+        } catch TranscriptionError.Model {}
+        let result = try AVAudioFile(forReading: clean)
+        precondition(result.length == 96_000)
+        try result.read(into: silence)
+        precondition(silence.floatChannelData![0][95_980] > 0.25)
+        let modified = try clean.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        _ = try Echo.prepare(in: folder)
+        let retried = try clean.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        precondition(modified == retried)
+        try files.removeItem(at: clean)
+        try files.createSymbolicLink(at: clean, withDestinationURL: mic)
+        do {
+            try await worker.run(folder: folder, model: LocalModel.all[0], home: home)
+            fatalError("accepted symlink in place of cleaned track")
+        } catch TranscriptionWorker.CleanupError.failed {}
+        try files.removeItem(at: clean)
+        try Data("incomplete".utf8).write(to: clean)
+        _ = try Echo.prepare(in: folder)
+        let repaired = try AVAudioFile(forReading: clean)
+        precondition(repaired.length == 96_000)
+        let after = try [mic, system].map { try Data(contentsOf: $0) }
+        precondition(originals == after)
+        await audio.load(folder)
+        precondition(audio.players[.microphone]?.url == clean && audio.players[.system]?.url == system)
+        print("Echo cleanup before model loading, original tracks, retry and playback passed")
         audio.seek(1)
         audio.source = .microphone
         precondition(audio.players[.system]?.volume == 0 && audio.players[.microphone]?.volume == 1)

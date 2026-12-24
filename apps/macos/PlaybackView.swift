@@ -25,7 +25,8 @@ final class MeetingPlayback: ObservableObject {
     func load(_ folder: URL) async {
         let tracks = await Task.detached {
             var tracks = [Source: AVAudioPlayer]()
-            for (source, name) in [(Source.microphone, "microphone.caf"), (.system, "system.caf")] {
+            for (source, name) in [(Source.microphone, Echo.filename), (.microphone, "microphone.caf"), (.system, "system.caf")] {
+                guard tracks[source] == nil else { continue }
                 let url = folder.appendingPathComponent(name)
                 guard url.resolvingSymlinksInPath().path == url.standardizedFileURL.path,
                       let player = try? AVAudioPlayer(contentsOf: url), player.duration > 0 else { continue }
