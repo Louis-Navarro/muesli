@@ -170,7 +170,15 @@ struct MuesliApp: App {
             PreferencesView(version: version, downloads: downloads,
                             activeRecording: capture == nil ? nil : folder, transcribing: transcribing,
                             library: library)
-                .onAppear { NSApp.activate(ignoringOtherApps: true) }
+                .onAppear {
+                    NSApp.setActivationPolicy(.regular)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+                    NSApp.setActivationPolicy(.regular)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+                .onDisappear { NSApp.setActivationPolicy(.accessory) }
         }
     }
 
