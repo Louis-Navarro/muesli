@@ -2,28 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>NSLocalNetworkUsageDescription</key>
-    <string>Send approved meeting text to the local summary server you selected.</string>
-    <key>NSAppTransportSecurity</key>
-    <dict>
-        <key>NSAllowsLocalNetworking</key>
-        <true/>
-    </dict>
-    <key>NSMicrophoneUsageDescription</key>
-    <string>Record your microphone as a separate local meeting track when you start recording.</string>
-    <key>NSAudioCaptureUsageDescription</key>
-    <string>Record system sound as a separate local meeting track when you start recording.</string>
-    <key>CFBundleExecutable</key>
-    <string>Muesli</string>
-    <key>CFBundleIconFile</key>
-    <string>AppIcon.icns</string>
-    <key>CFBundleIdentifier</key>
-    <string>dev.ltnj.muesli</string>
-    <key>CFBundleName</key>
-    <string>Muesli</string>
-    <key>CFBundlePackageType</key>
-    <string>APPL</string>
-    <key>LSUIElement</key>
-    <true/>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon.icns</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Record system sound as a separate local meeting track when you start recording.</string>
 </dict>
 </plist>

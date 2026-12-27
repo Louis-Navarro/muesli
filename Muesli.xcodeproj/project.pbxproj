@@ -256,9 +256,14 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = A20000000000000000000017 /* Muesli.xcconfig */;
 			buildSettings = {
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				DEVELOPMENT_TEAM = 557PVABA98;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Send approved meeting text to the local summary server you selected.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record your microphone as a separate local meeting track when you start recording.";
 				MUESLI_RUST_PROFILE = debug;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ltnj.muesli;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -268,10 +273,16 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = A20000000000000000000017 /* Muesli.xcconfig */;
 			buildSettings = {
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				CODE_SIGN_IDENTITY = "Apple Development: Louis Navarro--Jones (739G48AM3U)";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 557PVABA98;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Send approved meeting text to the local summary server you selected.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record your microphone as a separate local meeting track when you start recording.";
 				MUESLI_RUST_PROFILE = release;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = dev.ltnj.muesli;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 			};
