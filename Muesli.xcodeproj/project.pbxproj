@@ -1,0 +1,304 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* Capture.swift */; };
+		A10000000000000000000002 /* ChatCallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* ChatCallback.swift */; };
+		A10000000000000000000003 /* ChatGPT.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* ChatGPT.swift */; };
+		A10000000000000000000004 /* Echo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* Echo.swift */; };
+		A10000000000000000000005 /* LocalModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* LocalModels.swift */; };
+		A10000000000000000000006 /* MeetingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* MeetingsView.swift */; };
+		A10000000000000000000007 /* MuesliApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* MuesliApp.swift */; };
+		A10000000000000000000008 /* PlaybackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* PlaybackView.swift */; };
+		A10000000000000000000009 /* PreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* PreferencesView.swift */; };
+		A1000000000000000000000A /* ProvidersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* ProvidersView.swift */; };
+		A1000000000000000000000B /* StickyNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* StickyNote.swift */; };
+		A1000000000000000000000C /* SummaryRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* SummaryRequest.swift */; };
+		A1000000000000000000000D /* SummaryReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* SummaryReview.swift */; };
+		A1000000000000000000000E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* Theme.swift */; };
+		A1000000000000000000000F /* Tracks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* Tracks.swift */; };
+		A10000000000000000000010 /* Transcription.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* Transcription.swift */; };
+		A10000000000000000000011 /* muesli_ffi.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* muesli_ffi.swift */; };
+		A10000000000000000000012 /* Notices.txt in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* Notices.txt */; };
+		A10000000000000000000013 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* AppIcon.icns */; };
+		A10000000000000000000014 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* LICENSE */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A20000000000000000000001 /* Capture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capture.swift; sourceTree = "<group>"; };
+		A20000000000000000000002 /* ChatCallback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCallback.swift; sourceTree = "<group>"; };
+		A20000000000000000000003 /* ChatGPT.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPT.swift; sourceTree = "<group>"; };
+		A20000000000000000000004 /* Echo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Echo.swift; sourceTree = "<group>"; };
+		A20000000000000000000005 /* LocalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalModels.swift; sourceTree = "<group>"; };
+		A20000000000000000000006 /* MeetingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingsView.swift; sourceTree = "<group>"; };
+		A20000000000000000000007 /* MuesliApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MuesliApp.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* PlaybackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackView.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* PreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000A /* ProvidersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvidersView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000B /* StickyNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickyNote.swift; sourceTree = "<group>"; };
+		A2000000000000000000000C /* SummaryRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryRequest.swift; sourceTree = "<group>"; };
+		A2000000000000000000000D /* SummaryReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryReview.swift; sourceTree = "<group>"; };
+		A2000000000000000000000E /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A2000000000000000000000F /* Tracks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tracks.swift; sourceTree = "<group>"; };
+		A20000000000000000000010 /* Transcription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transcription.swift; sourceTree = "<group>"; };
+		A20000000000000000000011 /* muesli_ffi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = muesli_ffi.swift; sourceTree = DERIVED_FILE_DIR; };
+		A20000000000000000000012 /* Notices.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Notices.txt; sourceTree = "<group>"; };
+		A20000000000000000000013 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = DERIVED_FILE_DIR; };
+		A20000000000000000000014 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
+		A20000000000000000000015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A20000000000000000000016 /* Muesli.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Muesli.entitlements; sourceTree = "<group>"; };
+		A20000000000000000000017 /* Muesli.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Muesli.xcconfig; sourceTree = "<group>"; };
+		A20000000000000000000018 /* Muesli.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Muesli.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		A30000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A30000000000000000000002 /* macOS */,
+				A30000000000000000000003 /* Generated */,
+				A20000000000000000000014 /* LICENSE */,
+				A30000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A30000000000000000000002 /* macOS */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000001 /* Capture.swift */,
+				A20000000000000000000002 /* ChatCallback.swift */,
+				A20000000000000000000003 /* ChatGPT.swift */,
+				A20000000000000000000004 /* Echo.swift */,
+				A20000000000000000000005 /* LocalModels.swift */,
+				A20000000000000000000006 /* MeetingsView.swift */,
+				A20000000000000000000007 /* MuesliApp.swift */,
+				A20000000000000000000008 /* PlaybackView.swift */,
+				A20000000000000000000009 /* PreferencesView.swift */,
+				A2000000000000000000000A /* ProvidersView.swift */,
+				A2000000000000000000000B /* StickyNote.swift */,
+				A2000000000000000000000C /* SummaryRequest.swift */,
+				A2000000000000000000000D /* SummaryReview.swift */,
+				A2000000000000000000000E /* Theme.swift */,
+				A2000000000000000000000F /* Tracks.swift */,
+				A20000000000000000000010 /* Transcription.swift */,
+				A20000000000000000000012 /* Notices.txt */,
+				A20000000000000000000015 /* Info.plist */,
+				A20000000000000000000016 /* Muesli.entitlements */,
+				A20000000000000000000017 /* Muesli.xcconfig */,
+			);
+			name = macOS;
+			path = apps/macos;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000003 /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000011 /* muesli_ffi.swift */,
+				A20000000000000000000013 /* AppIcon.icns */,
+			);
+			name = Generated;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000018 /* Muesli.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A40000000000000000000001 /* Muesli */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A70000000000000000000002 /* Build configuration list for PBXNativeTarget "Muesli" */;
+			buildPhases = (
+				A60000000000000000000001 /* Build Rust and generate UniFFI bindings */,
+				A60000000000000000000004 /* Build app icon */,
+				A60000000000000000000002 /* Sources */,
+				A60000000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Muesli;
+			productName = Muesli;
+			productReference = A20000000000000000000018 /* Muesli.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A50000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+			};
+			buildConfigurationList = A70000000000000000000001 /* Build configuration list for PBXProject "Muesli" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A30000000000000000000001;
+			productRefGroup = A30000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A40000000000000000000001 /* Muesli */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A60000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000012 /* Notices.txt in Resources */,
+				A10000000000000000000013 /* AppIcon.icns in Resources */,
+				A10000000000000000000014 /* LICENSE in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A60000000000000000000001 /* Build Rust and generate UniFFI bindings */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust and generate UniFFI bindings";
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/cargo/$(MUESLI_RUST_PROFILE)/libmuesli_ffi.a",
+				"$(DERIVED_FILE_DIR)/muesli_ffi.swift",
+				"$(DERIVED_FILE_DIR)/muesli_ffiFFI.h",
+				"$(DERIVED_FILE_DIR)/muesli_ffiFFI.modulemap",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "export PATH=\"$PATH:$HOME/.cargo/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin\"\nexec /usr/bin/make -C \"$SRCROOT\" CARGO_TARGET_DIR=\"$DERIVED_FILE_DIR/cargo\" GEN=\"$DERIVED_FILE_DIR\" RUST_PROFILE=\"$MUESLI_RUST_PROFILE\" MACOSX_DEPLOYMENT_TARGET=\"$MACOSX_DEPLOYMENT_TARGET\" rust\n";
+			showEnvVarsInLog = 0;
+		};
+		A60000000000000000000004 /* Build app icon */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/apps/macos/build-icon.sh",
+				"$(SRCROOT)/icon.svg",
+			);
+			name = "Build app icon";
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/AppIcon.icns",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "exec /bin/sh \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_INPUT_FILE_1\" \"$SCRIPT_OUTPUT_FILE_0\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A60000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000001 /* Capture.swift in Sources */,
+				A10000000000000000000002 /* ChatCallback.swift in Sources */,
+				A10000000000000000000003 /* ChatGPT.swift in Sources */,
+				A10000000000000000000004 /* Echo.swift in Sources */,
+				A10000000000000000000005 /* LocalModels.swift in Sources */,
+				A10000000000000000000006 /* MeetingsView.swift in Sources */,
+				A10000000000000000000007 /* MuesliApp.swift in Sources */,
+				A10000000000000000000008 /* PlaybackView.swift in Sources */,
+				A10000000000000000000009 /* PreferencesView.swift in Sources */,
+				A1000000000000000000000A /* ProvidersView.swift in Sources */,
+				A1000000000000000000000B /* StickyNote.swift in Sources */,
+				A1000000000000000000000C /* SummaryRequest.swift in Sources */,
+				A1000000000000000000000D /* SummaryReview.swift in Sources */,
+				A1000000000000000000000E /* Theme.swift in Sources */,
+				A1000000000000000000000F /* Tracks.swift in Sources */,
+				A10000000000000000000010 /* Transcription.swift in Sources */,
+				A10000000000000000000011 /* muesli_ffi.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A80000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		A80000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		A80000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A20000000000000000000017 /* Muesli.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				DEVELOPMENT_TEAM = 557PVABA98;
+				MUESLI_RUST_PROFILE = debug;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A80000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A20000000000000000000017 /* Muesli.xcconfig */;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 557PVABA98;
+				MUESLI_RUST_PROFILE = release;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A70000000000000000000001 /* Build configuration list for PBXProject "Muesli" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A80000000000000000000001 /* Debug */,
+				A80000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A70000000000000000000002 /* Build configuration list for PBXNativeTarget "Muesli" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A80000000000000000000003 /* Debug */,
+				A80000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A50000000000000000000001 /* Project object */;
+}

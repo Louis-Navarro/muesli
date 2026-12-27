@@ -12,7 +12,9 @@ There’s no packaged macOS release or one-line installer yet. For now, build Mu
 
 You’ll need Xcode, Rust and Cargo, and either CMake or [`uv`](https://docs.astral.sh/uv/). If CMake isn’t installed, the build uses `uv` to install a copy under `target/`. The build targets macOS 13 or later and has been tested on Apple Silicon.
 
-Copy this repository’s Git URL and substitute it for `REPOSITORY_URL` below, then build and launch Muesli:
+**In Xcode:** Clone the repository, open `Muesli.xcodeproj`, select **Muesli → My Mac**, and press **Run** (⌘R). Look for Muesli in the menu bar. Local development doesn’t need a paid Apple Developer membership. For a public release, select your Developer Program team under **Signing & Capabilities**, use **Product → Archive**, then choose **Distribute App** in Organizer for Developer ID distribution.
+
+**In Terminal:** Copy this repository’s Git URL and substitute it for `REPOSITORY_URL` below, then build and launch Muesli:
 
 ```sh
 git clone REPOSITORY_URL muesli

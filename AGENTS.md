@@ -9,6 +9,7 @@ Phase 0 is complete. SwiftUI displays the Rust core version via UniFFI. Phase 1 
 Verified on Apple Silicon with Xcode 27.2 (Swift 6.4.2), Rust/Cargo 1.99.1 and UniFFI 0.33.0. From the repository root:
 
 - `make build` builds the Rust static library, runs the workspace's UniFFI generator into `target/generated/`, compiles Swift with `xcrun swiftc` and ad hoc signs `target/Muesli.app`. No global UniFFI installation or Xcode project required.
+- `Muesli.xcodeproj` provides the shared `Muesli` scheme for Run and Archive in Xcode. Its build phase reuses the Makefile's Rust, UniFFI and icon recipes. Archive uses the Release configuration; configure your own signing team for Developer ID distribution.
 - `make run` builds and opens the menu bar app. Quit the previous instance before relaunching changes.
 - `make test` builds, runs Cargo tests, verifies the signature and checks the app's `--version` output against the workspace version. This exercises the real Swift → UniFFI → Rust call.
 - `cargo fmt --all --check` checks Rust formatting. Keep `Cargo.lock` in source control and build products under ignored `target/`.

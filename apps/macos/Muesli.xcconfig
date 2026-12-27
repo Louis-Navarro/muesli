@@ -1,0 +1,24 @@
+SDKROOT = macosx
+ARCHS = $(NATIVE_ARCH_ACTUAL)
+MACOSX_DEPLOYMENT_TARGET = 13.0
+SWIFT_VERSION = 5.0
+ALWAYS_SEARCH_USER_PATHS = NO
+
+PRODUCT_NAME = Muesli
+PRODUCT_BUNDLE_IDENTIFIER = dev.ltnj.muesli
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_FILE = apps/macos/Info.plist
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.productivity
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+SKIP_INSTALL = NO
+
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = -
+CODE_SIGN_ENTITLEMENTS = apps/macos/Muesli.entitlements
+ENABLE_HARDENED_RUNTIME = YES
+
+// Cargo and uv need access to their caches outside the build directory.
+ENABLE_USER_SCRIPT_SANDBOXING = NO
+OTHER_SWIFT_FLAGS = $(inherited) -Xcc "-fmodule-map-file=$(DERIVED_FILE_DIR)/muesli_ffiFFI.modulemap"
+OTHER_LDFLAGS = $(inherited) "$(DERIVED_FILE_DIR)/cargo/$(MUESLI_RUST_PROFILE)/libmuesli_ffi.a" -lc++ -lsqlite3 -framework Accelerate -framework Metal
