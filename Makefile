@@ -59,3 +59,11 @@ test-models: build
 	$(SWIFTC) apps/macos/LocalModels.swift apps/macos/Echo.swift apps/macos/Transcription.swift \
 		apps/macos/tests/TranscriptionTests.swift $(SWIFT_CORE) -o target/transcription-tests
 	target/transcription-tests $(MODELS)
+
+dmg:
+	STAGE=$$(mktemp -d -t muesli-dmg); \
+	echo "Creating DMG in $$STAGE"; \
+	ditto builds/Muesli.app "$$STAGE/Muesli.app"; \
+	ln -s /Applications "$$STAGE/Applications"; \
+	rm -f builds/Muesli.dmg; \
+	hdiutil create -volname Muesli -srcfolder "$$STAGE" -format UDZO builds/Muesli.dmg
