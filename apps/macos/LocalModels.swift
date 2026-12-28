@@ -23,7 +23,7 @@ struct LocalModel: Identifiable, Hashable {
     var title: String { id.replacingOccurrences(of: " nano", with: " Nano") }
     var filename: String { "\(slug)-Q8_0.gguf" }
     var source: URL { URL(string: "https://huggingface.co/handy-computer/\(slug)-gguf")! }
-    var file: URL { LocalModel.home.appendingPathComponent("Models/\(filename)") }
+    func file(in home: URL) -> URL { home.appendingPathComponent("Models/\(filename)") }
     static let home = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Muesli", isDirectory: true)
 
@@ -72,27 +72,57 @@ private final class DownloadProgress: NSObject, URLSessionTaskDelegate {
 
 @MainActor
 final class ModelDownloads: ObservableObject {
-    @Published var installed = Set(LocalModel.all.filter { FileManager.default.fileExists(atPath: $0.file.path) })
+    @Published var installed: Set<LocalModel>
     @Published var downloading: LocalModel?
+    @Published private(set) var removing: LocalModel?
     @Published var failure: String?
     private(set) var progress = Progress()
     private var task: Task<Void, Never>?
+    private let home: URL
+
+    init(home: URL = LocalModel.home) {
+        self.home = home
+        installed = Set(LocalModel.all.filter { FileManager.default.fileExists(atPath: $0.file(in: home).path) })
+    }
 
     func download(_ model: LocalModel) {
-        guard downloading == nil else { return }
+        guard downloading == nil, !installed.contains(model), removing != model else { return }
         failure = nil
         progress = Progress(totalUnitCount: model.bytes)
         downloading = model
         task = Task {
             defer { downloading = nil; task = nil }
             do {
-                try await model.install(at: model.file, progress: progress)
+                try await model.install(at: model.file(in: home), progress: progress)
                 installed.insert(model)
             } catch {
                 if !Task.isCancelled {
                     failure = "Couldn’t download or verify \(model.title). Check your connection and free space, then retry."
                 }
             }
+        }
+    }
+
+    func uninstall(_ model: LocalModel) async {
+        guard installed.contains(model), removing == nil, downloading != model else { return }
+        failure = nil
+        removing = model
+        defer { removing = nil }
+        let file = model.file(in: home)
+        do {
+            try await Task.detached {
+                // A model uninstall must never recursively remove a directory.
+                do {
+                    let info = try file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+                    guard info.isRegularFile == true || info.isSymbolicLink == true else {
+                        throw CocoaError(.fileWriteInvalidFileName)
+                    }
+                    try FileManager.default.removeItem(at: file)
+                } catch let error as CocoaError where [.fileNoSuchFile, .fileReadNoSuchFile].contains(error.code) {}
+            }.value
+            installed.remove(model)
+        } catch {
+            failure = "Couldn’t uninstall \(model.title). Check file permissions and try again."
         }
     }
 

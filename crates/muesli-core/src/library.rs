@@ -1,5 +1,5 @@
 use rusqlite::{Connection, Result, params};
-use std::path::Path;
+use std::{fs, io, path::Path};
 
 pub(crate) fn initialize(db: &Connection) -> Result<()> {
     db.execute_batch(
@@ -53,6 +53,43 @@ pub fn save(path: &Path, recording: &str, summary: &str, notes: &str) -> Result<
          ON CONFLICT(recording) DO UPDATE SET summary=excluded.summary, notes=excluded.notes",
         params![recording, summary, notes],
     )?;
+    Ok(())
+}
+
+pub fn delete(home: &Path, recording: &str) -> std::result::Result<(), Box<dyn std::error::Error>> {
+    if recording.len() != 36
+        || !recording.bytes().enumerate().all(|(index, byte)| {
+            if [8, 13, 18, 23].contains(&index) {
+                byte == b'-'
+            } else {
+                byte.is_ascii_hexdigit()
+            }
+        })
+    {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "Invalid recording ID").into());
+    }
+
+    let mut db = Connection::open(home.join("meetings.sqlite"))?;
+    initialize(&db)?;
+    // Keep the text available for retry if the recording files cannot be removed.
+    let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    tx.execute("DELETE FROM transcripts WHERE recording = ?1", [recording])?;
+    tx.execute("DELETE FROM meeting_text WHERE recording = ?1", [recording])?;
+    let root = home.join("Recordings");
+    match fs::symlink_metadata(&root) {
+        Ok(info) if info.is_dir() => match fs::remove_dir_all(root.join(recording)) {
+            Ok(()) => {}
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error.into()),
+        },
+        Ok(_) => {
+            let error = io::Error::new(io::ErrorKind::InvalidInput, "Invalid recordings directory");
+            return Err(error.into());
+        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+        Err(error) => return Err(error.into()),
+    }
+    tx.commit()?;
     Ok(())
 }
 

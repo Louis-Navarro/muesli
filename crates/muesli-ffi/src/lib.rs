@@ -86,6 +86,11 @@ pub fn save_meeting_text(
         .map_err(|_| TranscriptionError::Storage)
 }
 
+#[uniffi::export]
+pub fn delete_meeting(home: String, recording: String) -> Result<(), TranscriptionError> {
+    library::delete(home.as_ref(), &recording).map_err(|_| TranscriptionError::Storage)
+}
+
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum TranscriptionError {
     #[error("Cannot load this model.")]

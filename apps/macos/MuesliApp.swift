@@ -16,25 +16,31 @@ struct MuesliApp: App {
     @State private var sticky: NSPanel?
     @AppStorage("localTranscriptionModel") private var model = "Whisper"
     @AppStorage("lastRecordingID") private var lastRecordingID = ""
-    @State private var transcribing = Set<URL>()
     @State private var transcriptionMessage: (text: String, status: Palette.Status)?
     private let worker = TranscriptionWorker()
 
     private var lastRecording: URL? {
         guard UUID(uuidString: lastRecordingID) != nil else { return nil }
-        return root.appendingPathComponent(lastRecordingID, isDirectory: true)
+        let recording = root.appendingPathComponent(lastRecordingID, isDirectory: true)
+        return recordingExists(recording) ? recording : nil
+    }
+
+    private func recordingExists(_ recording: URL) -> Bool {
+        !library.deleting.contains(recording.lastPathComponent) && FileManager.default.fileExists(atPath: recording.path)
     }
 
     private func transcribe(_ recording: URL) {
-        lastRecordingID = recording.lastPathComponent
-        guard let choice = LocalModel.all.first(where: { $0.id == model }) else {
+        let id = recording.lastPathComponent
+        guard recordingExists(recording) else { return }
+        lastRecordingID = id
+        guard let choice = LocalModel.all.first(where: { $0.id == model }), choice != downloads.removing else {
             transcriptionMessage = ("Select a model in Preferences, then retry. Both tracks are saved.", .warning)
             return
         }
-        guard transcribing.insert(recording).inserted else { return }
+        guard library.beginTranscription(id) else { return }
         transcriptionMessage = nil
         Task {
-            defer { transcribing.remove(recording) }
+            defer { library.endTranscription(id) }
             do {
                 try await worker.run(folder: recording, model: choice, home: LocalModel.home)
                 if lastRecording == recording { transcriptionMessage = ("Transcript ready · \(choice.title)", .success) }
@@ -70,7 +76,8 @@ struct MuesliApp: App {
             let recording = root.appendingPathComponent(url.lastPathComponent, isDirectory: true)
             guard UUID(uuidString: url.lastPathComponent) != nil,
                   url.resolvingSymlinksInPath().path == root.resolvingSymlinksInPath()
-                    .appendingPathComponent(url.lastPathComponent).path else {
+                    .appendingPathComponent(url.lastPathComponent).path,
+                  recordingExists(recording) else {
                 message = ("Select a completed recording in Muesli’s Recordings folder.", .warning)
                 return
             }
@@ -181,7 +188,7 @@ struct MuesliApp: App {
 
         Settings {
             PreferencesView(version: version, downloads: downloads,
-                            activeRecording: capture == nil ? nil : folder, transcribing: transcribing,
+                            activeRecording: capture == nil ? nil : folder,
                             library: library)
                 .onAppear {
                     NSApp.setActivationPolicy(.regular)
@@ -240,14 +247,14 @@ struct MuesliApp: App {
                         .frame(maxWidth: .infinity).padding(.vertical, 4)
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                if !transcribing.isEmpty {
+                if !library.transcribing.isEmpty {
                     ProgressView("Removing echo and transcribing locally…").controlSize(.small)
                 }
-                if let transcriptionMessage {
+                if lastRecording != nil, let transcriptionMessage {
                     Text(transcriptionMessage.text).fixedSize(horizontal: false, vertical: true)
                         .notice(transcriptionMessage.status)
                 }
-                if let lastRecording, !transcribing.contains(lastRecording) {
+                if let lastRecording, !library.transcribing.contains(lastRecording.lastPathComponent) {
                     let transcript = lastRecording.appendingPathComponent("Transcript.txt")
                     if FileManager.default.fileExists(atPath: transcript.path) {
                         Button("Open Transcript") { NSWorkspace.shared.open(transcript) }
@@ -257,7 +264,7 @@ struct MuesliApp: App {
                 }
                 Button(action: chooseRecording) { Label("Transcribe Recording…", systemImage: "waveform") }
             }
-            if let folder = folder ?? lastRecording {
+            if let folder = folder.flatMap({ recordingExists($0) ? $0 : nil }) ?? lastRecording {
                 Button { NSWorkspace.shared.open(folder) } label: {
                     Label("Show Recording in Finder", systemImage: "folder")
                 }
@@ -275,7 +282,8 @@ struct MuesliApp: App {
                 }
                 Spacer()
                 Button("Quit Muesli") { NSApplication.shared.terminate(nil) }
-                    .disabled(capture != nil || !transcribing.isEmpty).keyboardShortcut("q")
+                    .disabled(capture != nil || !library.transcribing.isEmpty || !library.deleting.isEmpty)
+                    .keyboardShortcut("q")
             }
         }
         .buttonStyle(.borderless)

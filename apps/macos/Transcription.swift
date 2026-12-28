@@ -39,7 +39,7 @@ actor TranscriptionWorker {
     func run(folder: URL, model: LocalModel, home: URL) throws {
         let cleaned: URL
         do { cleaned = try Echo.prepare(in: folder) } catch { throw CleanupError.failed }
-        let file = home.appendingPathComponent("Models/\(model.filename)")
+        let file = model.file(in: home)
         do { try model.verify(file) } catch { throw TranscriptionError.Model }
         let mic = try TrackReader(cleaned)
         let system = try TrackReader(folder.appendingPathComponent("system.caf"))

@@ -4,12 +4,13 @@ struct PreferencesView: View {
     let version: String
     @ObservedObject var downloads: ModelDownloads
     let activeRecording: URL?
-    let transcribing: Set<URL>
     @ObservedObject var library: MeetingLibrary
     @StateObject private var providers = ProviderSettings()
     @AppStorage("localTranscriptionModel") private var model = "Whisper"
     @State private var search = ""
     @State private var section = "Models"
+    @State private var hoveredModel: LocalModel?
+    @State private var uninstallConfirmation: LocalModel?
 
     private let models = LocalModel.all
 
@@ -34,7 +35,7 @@ struct PreferencesView: View {
                     Text(section)
                         .font(.title2.weight(.semibold))
                     if section == "Meetings" {
-                        MeetingsView(library: library, providers: providers, activeRecording: activeRecording, transcribing: transcribing)
+                        MeetingsView(library: library, providers: providers, activeRecording: activeRecording)
                     } else if section == "Providers" {
                         ProvidersView(settings: providers)
                     } else if section == "Advanced" {
@@ -74,11 +75,11 @@ struct PreferencesView: View {
                     }
                     .pickerStyle(.inline)
                 } label: {
-                    Text(models.first { $0.id == model }?.title ?? model)
+                    Text(models.first { $0.id == model && downloads.installed.contains($0) }?.title ?? "No model selected")
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
-                .accessibilityLabel("Selected model: \(model)")
+                .accessibilityLabel("Local transcription model")
                 Spacer()
                 Text("Muesli \(version)").foregroundStyle(Palette.textMuted)
             }
@@ -89,6 +90,27 @@ struct PreferencesView: View {
         }
         .frame(width: section == "Meetings" ? 940 : 716, height: ["Meetings", "Providers", "Advanced"].contains(section) ? 600 : 460)
         .muesliTheme()
+        .alert("Uninstall \(uninstallConfirmation?.title ?? "model")?",
+               isPresented: Binding(get: { uninstallConfirmation != nil },
+                                    set: { if !$0 { uninstallConfirmation = nil } }),
+               presenting: uninstallConfirmation) { item in
+            Button("Uninstall", role: .destructive) {
+                Task {
+                    guard library.transcribing.isEmpty else {
+                        downloads.failure = "Wait for transcription to finish, then try uninstalling again."
+                        return
+                    }
+                    await downloads.uninstall(item)
+                    if model == item.id, !downloads.installed.contains(item),
+                       let replacement = models.first(where: { downloads.installed.contains($0) }) {
+                        model = replacement.id
+                    }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("The model files will be removed from this Mac. You can download the model again later.")
+        }
     }
 
     private func sidebarButton(_ title: String, icon: String) -> some View {
@@ -112,6 +134,8 @@ struct PreferencesView: View {
         if downloads.downloading == item {
             ProgressView(downloads.progress).labelsHidden().frame(width: 65)
             Button("Cancel") { downloads.cancel() }
+        } else if downloads.removing == item {
+            Text("Uninstalling…").font(.callout).notice(.info)
         } else if downloads.installed.contains(item) {
             Text("Installed").font(.callout).notice(.success)
         } else {
@@ -154,13 +178,28 @@ struct PreferencesView: View {
                 Text("No matching models").foregroundStyle(Palette.textMuted).padding()
             }
             ForEach(matches) { item in
-                let selected = model == item.id
+                let installed = downloads.installed.contains(item)
+                let selected = model == item.id && installed
+                let showUninstall = selected && hoveredModel == item
+                let canUninstall = installed && downloads.removing == nil && library.transcribing.isEmpty
                 HStack {
+                    Button {
+                        if showUninstall { uninstallConfirmation = item } else { model = item.id }
+                    } label: {
+                        Image(systemName: showUninstall ? "trash.circle.fill" : selected ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 18))
+                            .frame(width: 24, height: 28)
+                            .contentShape(Rectangle())
+                            .foregroundStyle(showUninstall ? Palette.Status.error.color : selected ? Palette.primary : Palette.textMuted)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(showUninstall ? !canUninstall : !installed)
+                    .accessibilityLabel(showUninstall ? "Uninstall \(item.title)" : "Select \(item.title)")
+                    .accessibilityAddTraits(selected && !showUninstall ? .isSelected : [])
+                    .help(showUninstall && !library.transcribing.isEmpty ? "Wait for transcription to finish." :
+                          showUninstall ? "Uninstall \(item.title)" : "Select \(item.title)")
                     Button { model = item.id } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                                .font(.system(size: 18))
-                                .foregroundStyle(selected ? Palette.primary : Palette.textMuted)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.title).fontWeight(.semibold)
                                 Text(item.id == "Whisper" ? "Base · Multilingual · Default" : "Multilingual")
@@ -174,12 +213,22 @@ struct PreferencesView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .disabled(!downloads.installed.contains(item))
+                    .disabled(!installed)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     downloadButton(item)
                 }
                 .padding(.horizontal, 14)
                 .background(selected ? Palette.background : .clear, in: RoundedRectangle(cornerRadius: 8))
+                .contentShape(Rectangle())
+                .onHover { hovering in
+                    if hovering { hoveredModel = item } else if hoveredModel == item { hoveredModel = nil }
+                }
+                .contextMenu {
+                    if installed {
+                        Button("Uninstall \(item.title)…", role: .destructive) { uninstallConfirmation = item }
+                            .disabled(!canUninstall)
+                    }
+                }
                 .padding(.horizontal, 7)
             }
             Spacer(minLength: 8)
