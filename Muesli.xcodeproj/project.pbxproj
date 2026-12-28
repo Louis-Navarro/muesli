@@ -262,6 +262,7 @@
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Send approved meeting text to the local summary server you selected.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record your microphone as a separate local meeting track when you start recording.";
+				MARKETING_VERSION = 0.1.1;
 				MUESLI_RUST_PROFILE = debug;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.ltnj.muesli;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -281,6 +282,7 @@
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Send approved meeting text to the local summary server you selected.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record your microphone as a separate local meeting track when you start recording.";
+				MARKETING_VERSION = 0.1.1;
 				MUESLI_RUST_PROFILE = release;
 				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = dev.ltnj.muesli;
 				SWIFT_COMPILATION_MODE = wholemodule;
